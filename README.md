@@ -1,4 +1,4 @@
-# Slonix Solutions
+﻿# Slonix Solutions
 
 **Building skills for the real world.**
 
@@ -39,3 +39,15 @@ These are illustrative learning examples, rather than a portfolio of completed S
 - **Email:** [slonixbim.team@gmail.com](mailto:slonixbim.team@gmail.com)
 - **Phone:** [+91 8431752365](tel:+918431752365)
 - **Address:** Hustlehub Tech Park, Somasundarapalya Main Rd, HSR Layout, Bengaluru, Karnataka 560102, India.
+
+## Engineering site enquiry form
+
+The engineering site sends enquiries through the Vercel Function at `/api/enquiry`.
+Set these server-side variables in the Vercel project:
+
+- `RESEND_API_KEY` — Resend credentials with sending access.
+- `ENQUIRY_FROM` — a sender on a domain verified in Resend.
+- `ENQUIRY_TO` — the approved Slonix enquiries inbox.
+
+Use a Vercel preview or linked Vercel development session to test delivery.
+The Vite development server serves the frontend preview.
