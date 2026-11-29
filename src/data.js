@@ -14,20 +14,20 @@ export const services = [
 ]
 export const industries = ['Renewable Energy','Architecture & Construction','Commercial & Residential Buildings','Infrastructure Development','Engineering Consultancies','Real Estate Development','Industrial & Manufacturing Facilities']
 export const advantages = [
- ['Flexible engagement','Project-based outsourcing or dedicated resources, built around your requirements.'],
- ['Multidisciplinary expertise','Design, drafting, modeling, and documentation through one engineering partner.'],
- ['Structured quality checks','Technical accuracy, drawing consistency, and review against agreed specifications.'],
- ['Clear communication','Visibility into project status, milestones, deliverables, and revisions.'],
- ['Scalable support','Adapt engineering capacity to changing workloads and delivery schedules.'],
- ['Respect for confidentiality','Project information handled according to agreed security and data protection arrangements.'],
+ ['Flexible engagement models','Choose a defined project scope or dedicated engineering support. Agree capacity, responsibilities, and deliverables around your workload.'],
+ ['Structured documentation','Establish drawing conventions, model requirements, references, and handover expectations before execution.'],
+ ['Review before delivery','Check deliverables against the agreed scope, drawing standards, and project information, with open questions recorded for resolution.'],
+ ['Milestone-based communication','Set review points, update frequency, and communication channels during planning so both teams know what comes next.'],
+ ['Coordinated project inputs','Identify the latest reference information, assumptions, and missing inputs before they affect the delivery workflow.'],
+ ['Confidentiality by agreement','Discuss document access, sharing methods, and any NDA requirements before exchanging confidential project information.'],
 ]
 export const process = [
- ['Project discovery','Understand objectives, technical requirements, reference documents, and expected outcomes.'],
- ['Scope & proposal','Agree deliverables, timelines, and a suitable project proposal.'],
- ['Project planning','Establish workflows, resources, communication channels, and milestones.'],
- ['Engineering execution','Develop the agreed design, drafting, modeling, and documentation.'],
- ['Internal review','Check outputs against drawing standards, specifications, and agreed requirements.'],
- ['Client delivery','Submit deliverables and coordinate feedback and revisions within the defined scope.'],
+ ['Initial enquiry','Share the required service, project stage, location, reference information, and target timeline.'],
+ ['Technical discussion','Clarify the engineering scope, available inputs, design responsibilities, and expected deliverables.'],
+ ['Scope & proposal','Agree the package, milestones, review criteria, revision allowances, and commercial terms.'],
+ ['Kick-off & handover','Confirm reference documents, standards, communication channels, and project responsibilities.'],
+ ['Execution & QA review','Develop the agreed deliverables and check them against the project requirements, recording open issues.'],
+ ['Delivery & revisions','Submit an organized package, review client feedback, and coordinate revisions within the agreed scope.'],
 ]
 export const articles = [
  {title:'The role of BIM in modern construction projects', category:'BIM & VDC', body:'A coordinated digital model helps project teams understand how architectural, structural, and building service information fits together. Agree model responsibilities and levels of development at the outset. Regular coordination reviews can surface conflicts earlier, while organized model-based drawings and schedules keep information easier to use. A model supports decision-making; its usefulness depends on the quality and consistency of the information supplied.'},
