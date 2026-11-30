@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { company, services, industries, advantages, process, articles } from './data'
 import { Arrow, Wordmark, SectionHeading, Modal } from './components/UI'
 import ContactForm from './components/ContactForm'
+import VideoHero from './components/VideoHero'
 import { serviceDetails } from './serviceDetails'
 import './App.css'
 import './brochure.css'
@@ -33,12 +34,19 @@ function Header() {
 
 function About(){return <section id="about" className="section about-section" data-reveal><div className="container about-layout"><figure className="about-visual"><img src="/images/generated/collaboration.webp" alt="AI-generated illustration of engineers reviewing a building model; not Slonix staff" loading="lazy"/><figcaption>Collaboration at the heart of every deliverable · Illustrative image</figcaption></figure><div className="about-copy"><p className="eyebrow">THE FIRM / BENGALURU, INDIA</p><h2>Engineering expertise.<br/>Built on <em>collaboration.</em></h2><p>SLONIX SOLUTIONS is an engineering services company providing specialized design, drafting, modeling, and technical documentation support to businesses across global markets.</p><p>We work alongside engineering firms, architects, contractors, and infrastructure developers. Our mission is simple: dependable engineering support that helps you achieve your project objectives.</p><div className="intro-topics"><span>Quality</span><span>Integrity</span><span>Collaboration</span><span>Commitment</span></div><a className="text-link" href="#why-slonix">Discover the Slonix approach <Arrow/></a></div></div></section>}
 function ServiceGrid() {
-  return <section className="section brochure-section" id="services">
-    <div className="container">
-      <SectionHeading title="Engineering services" text="Design, drafting, modeling, and technical documentation across seven disciplines."/>
+  return <section className="section services-directory" id="services" aria-labelledby="services-title">
+    <div className="container services-directory-layout">
+      <div className="services-intro">
+        <h2 id="services-title">Engineering<br className="services-title-break"/> services</h2>
+        <p>Design and documentation for energy and building projects.</p>
+      </div>
       <ul className="brochure-services">
         {services.map(service => <li key={service.slug}>
-          <a href={`#service/${service.slug}`}><span>{service.title}</span><Arrow/></a>
+          <a href={`#service/${service.slug}`}>
+            <img src={service.image} alt="" width="72" height="48" loading="lazy"/>
+            <span>{service.title}</span>
+            <Arrow/>
+          </a>
         </li>)}
       </ul>
     </div>
@@ -49,19 +57,7 @@ function Delivery(){return <section id="delivery" className="section delivery-se
 function Process(){return <section className="section process-section" id="process"><div className="container"><SectionHeading label="A CLEAR PROCESS. A CONSISTENT EXPERIENCE." title={<>From project brief<br/>to project delivery.</>}/><div className="process-grid">{process.map(([t,d],i)=><article data-reveal key={t}><span className="step-number">0{i+1}</span><h3>{t}</h3><p>{d}</p></article>)}</div></div></section>}
 function Home() {
   return <>
-    <section className="brochure-hero" id="home">
-      <div className="container brochure-hero-layout">
-        <div>
-          <h1>Engineering design and drafting for international project teams</h1>
-          <p>Based in Bengaluru, Slonix Solutions supports engineering firms, EPCs, architects, and contractors with solar PV design, BIM, CAD drafting, and building documentation.</p>
-          <div className="button-row">
-            <a className="button primary" href="#contact">Discuss a project <Arrow/></a>
-            <a className="button secondary" href="#services">Explore services <Arrow/></a>
-          </div>
-        </div>
-        <img src="/images/generated/studio.webp" alt="Illustrative architectural model in a design studio" width="1536" height="1024" fetchPriority="high"/>
-      </div>
-    </section>
+    <VideoHero/>
     <ServiceGrid/>
     <Portfolio limit={2}/>
     <section className="section brochure-section brochure-about">
@@ -96,6 +92,7 @@ function App(){
   const service = services.find(item => target === `service/${item.slug}`)
   const page = service ? 'service' : companySections.has(target) ? 'about' : target === 'portfolio' || target.startsWith('sample-') ? 'portfolio' : ['insights','contact'].includes(target) ? target : 'home'
   const enquiryService = new URLSearchParams(query).get('service')
+  useScrollMotion(service?.slug ?? page)
 
   useEffect(() => {
     const change = () => {

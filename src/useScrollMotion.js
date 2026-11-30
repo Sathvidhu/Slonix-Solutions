@@ -7,7 +7,7 @@ export default function useScrollMotion(pageKey) {
     let observer, mutations, frame = 0
     const tracked = new Set()
     const root = document.documentElement
-    const selectors = '.section-heading > div, .overlap-photo, .overlap-panel, .expertise-card, .industry-layout figure, .industry-list > a, .about-visual, .about-copy, .advantage-grid article, .delivery-card, .process-grid article, .global-layout > div, .project-card, .insights-photo, .insight-card, .cta-panel, .contact-layout > div, .contact-form, .service-detail > div:first-child, .capability-list > div, .related-services > a, .quality-panel, .scope-panel, .service-audience, .client-faq'
+    const selectors = '.section-heading > div, .services-intro, .brochure-services > li, .brochure-about > div, .overlap-photo, .overlap-panel, .expertise-card, .industry-layout figure, .industry-list > a, .about-visual, .about-copy, .advantage-grid article, .delivery-card, .process-grid article, .global-layout > div, .project-card, .insights-photo, .insight-card, .cta-panel, .contact-layout > div, .contact-form, .service-detail > div:first-child, .capability-list > div, .related-services > a, .quality-panel, .scope-panel, .service-audience, .client-faq'
 
     const progress = () => {
       frame = 0
@@ -45,7 +45,8 @@ export default function useScrollMotion(pageKey) {
           const siblings = [...el.parentElement.children]
           const index = siblings.indexOf(el)
           const stagger = el.matches('.expertise-card, .advantage-grid article, .process-grid article, .project-card, .capability-list > div, .industry-list > a')
-          el.style.setProperty('--reveal-delay', `${stagger ? index % 3 * 110 : 0}ms`)
+          const delay = el.matches('.brochure-services > li') ? index * 45 : stagger ? index % 3 * 110 : 0
+          el.style.setProperty('--reveal-delay', `${delay}ms`)
           el.dataset.motion = el.matches('figure, .overlap-photo, .about-visual') ? 'image' : el.matches('.overlap-panel, .about-copy') ? 'side' : 'rise'
           el.classList.add('motion-ready')
           const bounds = el.getBoundingClientRect()

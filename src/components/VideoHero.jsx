@@ -47,7 +47,7 @@ export default function VideoHero() {
       <div className="hero-copy">
         <p className="eyebrow light">DESIGN ENGINEERING / GLOBAL PROJECT SUPPORT</p>
         <h1>Global design engineering<br/>support for the<br/><em>built environment.</em></h1>
-        <p className="hero-description">From solar PV design and BIM coordination to CAD drafting, MEP, architectural and structural documentation, we support engineering firms, contractors, and developers with offshore project delivery.</p>
+        <p className="hero-description">Based in Bengaluru, we provide design, drafting, and documentation for international engineering teams.</p>
         <div className="button-row"><a className="button primary" href="#contact">Discuss your project <Arrow/></a><a className="button outline-light" href="#services">Explore our services <Arrow/></a></div>
       </div>
       <aside className="hero-support glass"><span className="eyebrow light">YOUR EXTENDED ENGINEERING TEAM</span><p>From your first concept<br/>to your next deliverable.</p><a href="#delivery" className="text-link">Find your delivery model <Arrow/></a></aside>
