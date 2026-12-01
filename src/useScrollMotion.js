@@ -4,7 +4,7 @@ import { useLayoutEffect } from 'react'
 export default function useScrollMotion(pageKey) {
   useLayoutEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let observer, mutations, frame = 0
+    let observer, serviceObserver, mutations, frame = 0
     const tracked = new Set()
     const root = document.documentElement
     const selectors = [
@@ -27,6 +27,7 @@ export default function useScrollMotion(pageKey) {
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(progress) }
     const clear = () => {
       observer?.disconnect()
+      serviceObserver?.disconnect()
       mutations?.disconnect()
       tracked.forEach(el => {
         el.classList.remove('motion-ready', 'motion-visible')
@@ -38,13 +39,15 @@ export default function useScrollMotion(pageKey) {
     const setup = () => {
       clear()
       if (preference.matches || !('IntersectionObserver' in window)) return
-      observer = new IntersectionObserver(entries => {
+      const reveal = (entries, source) => {
         entries.forEach(({ target, isIntersecting }) => {
           if (!isIntersecting) return
           target.classList.add('motion-visible')
-          observer.unobserve(target)
+          source.unobserve(target)
         })
-      }, { rootMargin: '0px 0px -36px 0px' })
+      }
+      observer = new IntersectionObserver(reveal, { rootMargin: '0px 0px -36px 0px' })
+      serviceObserver = new IntersectionObserver(reveal, { rootMargin: '0px 0px -10% 0px', threshold: .45 })
       const scan = () => {
         document.querySelectorAll(selectors).forEach(el => {
           if (tracked.has(el)) return
@@ -52,12 +55,14 @@ export default function useScrollMotion(pageKey) {
           const siblings = [...el.parentElement.children]
           const index = siblings.indexOf(el)
           const stagger = el.matches('.featured-expertise-grid > article, .deliverable-card, .expertise-card, .advantage-grid article, .process-grid article, .project-card, .insight-card, .capability-list > div, .industry-list > a')
-          const delay = el.matches('.brochure-services > li') ? Math.min(index, 4) * 55 : stagger ? index % 3 * 85 : 0
+          const serviceRow = el.matches('.brochure-services > li')
+          const delay = serviceRow ? index * 65 : stagger ? index % 3 * 85 : 0
           el.style.setProperty('--reveal-delay', `${delay}ms`)
           el.dataset.motion = el.matches('figure, .overlap-photo, .about-visual') ? 'image' : el.matches('.overlap-panel, .about-copy') ? 'side' : 'rise'
           el.classList.add('motion-ready')
           const bounds = el.getBoundingClientRect()
-          if (bounds.top < window.innerHeight) el.classList.add('motion-visible')
+          if (serviceRow) serviceObserver.observe(el)
+          else if (bounds.top < window.innerHeight) el.classList.add('motion-visible')
           else observer.observe(el)
         })
       }

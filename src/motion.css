@@ -58,6 +58,17 @@
   .deliverable-card:is(:hover, :focus-within) img,
   .sample-card:is(:hover, :focus-within) img,
   .lead-hero-services a:is(:hover, :focus-visible) img { transform: scale(1.045); }
+  .brochure-services > li.motion-ready[data-motion] {
+    --motion-y: 20px;
+    transition-duration: .58s, .46s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .brochure-services a > :last-child { transition: translate .3s var(--motion-ease); }
+    .brochure-services a:hover {
+      background-image: radial-gradient(ellipse 180px 75px at var(--service-pointer, 50%) 50%, color-mix(in srgb, var(--brand) 13%, transparent), transparent);
+    }
+    .brochure-services a:hover > :last-child { translate: 2px -2px; }
+  }
   .button { transition: translate .22s var(--motion-ease), box-shadow .22s ease, background-color .22s ease; }
   .button:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 6px 16px #10182722; }
   .sample-details[open] > div, .client-faq[open] > p { animation: detail-enter .28s ease-out both; }

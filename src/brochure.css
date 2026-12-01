@@ -7,8 +7,17 @@
   align-items: start;
   gap: 20px clamp(32px, 7vw, 112px);
 }
-.services-intro h2 { font-size: clamp(38px, 4.8vw, 68px); line-height: 1.02; }
+.services-intro h2 { font-size: clamp(38px, 4.8vw, 68px); font-weight: 700; line-height: 1.02; }
 .services-intro p { max-width: 32ch; margin-top: 16px; color: var(--muted); }
+.services-intro .services-statement {
+  max-width: 31ch;
+  margin-top: clamp(24px, 4vw, 54px);
+  padding-inline-start: 18px;
+  border-inline-start: 2px solid var(--brand);
+  color: inherit;
+  font-size: clamp(17px, 1.55vw, 23px);
+  line-height: 1.5;
+}
 .brochure-services { list-style: none; margin: 0; padding: 0; }
 .brochure-services li { border-bottom: 1px solid var(--line); }
 .brochure-services li:first-child { border-top: 1px solid var(--line); }
@@ -24,6 +33,7 @@
 }
 .brochure-services a:hover, .brochure-services a:focus-visible { background: var(--paper); }
 .brochure-services img { width: 70px; height: 46px; object-fit: cover; }
+.brochure-services a > span:nth-child(2) { font-family: var(--font-display); }
 .brochure-services a > :last-child {
   display: grid;
   place-items: center;
@@ -307,10 +317,9 @@ footer .footer-message .text-link { font-size: .9375rem !important; }
 }
 .featured-expertise-grid article { border-radius: 8px; }
 .lead-hero h1, .featured-expertise h2, .featured-expertise h3, #home-work h2, #home-work h3 {
-  font-family: 'Bahnschrift', 'Aptos Display', 'Trebuchet MS', sans-serif;
-  letter-spacing: -.033em;
+  letter-spacing: -.02em;
 }
-.lead-hero h1 { max-width: 20ch; font-size: clamp(2.35rem, 5.5vw, 5rem); font-weight: 600; }
+.lead-hero h1 { max-width: 20ch; font-size: clamp(2.35rem, 5.5vw, 5rem); font-weight: 700; }
 .lead-hero h1 span { display: block; color: #ffd6be; }
 .lead-hero .project-brief-cta, .navigation .project-brief-cta, .contact-form .enquiry-submit {
   gap: 16px;

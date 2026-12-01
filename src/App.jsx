@@ -42,10 +42,16 @@ function ServiceGrid() {
       <div className="services-intro">
         <h2 id="services-title">Engineering<br className="services-title-break"/> services</h2>
         <p>Design and documentation for energy and building projects.</p>
+        <p className="services-statement">From rooftop solar layouts to coordinated building models, we turn complex project requirements into drawings your team can build from.</p>
       </div>
       <ul className="brochure-services">
         {services.map(service => <li key={service.slug}>
-          <a href={`#service/${service.slug}`}>
+          <a href={`#service/${service.slug}`} onPointerMove={event => {
+            if (event.pointerType !== 'mouse' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
+            const row = event.currentTarget
+            const { left, width } = row.getBoundingClientRect()
+            row.style.setProperty('--service-pointer', `${(event.clientX - left) / width * 100}%`)
+          }}>
             <img src={service.image} alt="" width="72" height="48" loading="lazy"/>
             <span>{service.title}</span>
             <Arrow/>
