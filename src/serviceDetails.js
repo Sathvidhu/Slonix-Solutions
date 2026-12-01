@@ -4,12 +4,7 @@
     deliverables: ['Site and roof layout drawings with module arrangements', 'Electrical single line diagrams and equipment layouts', 'A coordinated drawing package for client review and permit submission support'],
     inputs: ['Site survey, roof plans, and available photographs', 'Module, inverter, and equipment information', 'Design criteria, jurisdictional requirements, and drawing standards'],
     sectors: ['Solar developers', 'Installers & EPC contractors', 'Renewable energy consultants'],
-    projectFit: [
-      ['Project and jurisdiction', 'Share the installation type, location, and submission authority. We’ll confirm whether the requested drawing scope fits the project before quoting.'],
-      ['Drawing handover', 'Agree the drawing register, equipment references, and the required editable and review formats. Identify who will review and submit the package.'],
-      ['Engineering review', 'Confirm who is responsible for design approvals, permit submissions, and any required professional sign-off.'],
-    ],
-    sample: 'Commercial rooftop PV drawing package', sampleScope: 'Use the roof survey and selected module and inverter data to lay out a warehouse rooftop array around skylights and access routes. Show inverter locations and document the connection to the building electrical system on a single-line diagram.',
+    sample: 'A rooftop solar drawing package', sampleScope: 'Illustrative brief: organize a supplied roof plan, proposed module arrangement, equipment positions, and electrical diagram into a review package.',
     review: 'Check drawing references, equipment consistency, layout annotations, and the agreed submission checklist. Final design decisions and approvals remain with the responsible professionals.',
   },
   'bim-vdc': {
@@ -17,12 +12,7 @@
     deliverables: ['Discipline models developed to the agreed modeling scope', 'Coordination issue records and clash review outputs', 'Model-based drawing views, schedules, and documentation'],
     inputs: ['Current architectural, structural, and MEP reference drawings', 'BIM standards, coordinates, and agreed level of development', 'Model exchange requirements and coordination responsibilities'],
     sectors: ['Architectural practices', 'Building contractors', 'Engineering consultancies'],
-    projectFit: [
-      ['Model scope', 'Identify the architecture, structure, and building services disciplines in scope. Agree the level of development, coordinates, and model ownership for each discipline.'],
-      ['Software and exchange', 'Share your authoring tools and versions. We’ll confirm which native files, model exchange formats, and drawing exports the team can support.'],
-      ['Coordination handover', 'Agree the clash rules, issue format, review cycle, and who approves changes. The handover can include model views, issue records, schedules, and the agreed model files.'],
-    ],
-    sample: 'Office building BIM coordination review', sampleScope: 'Combine architectural, structural, and MEP models for an office fit-out. Document a supply duct crossing a structural beam with a marked-up model view, issue location, and proposed routing options for the design team to review.',
+    sample: 'A multidisciplinary coordination review', sampleScope: 'Illustrative brief: bring architectural, structural, and MEP information together, identify an example routing conflict, and organize the issue for design-team review.',
     review: 'Review model alignment, discipline interfaces, agreed modeling requirements, and the status of coordination issues. Resolution decisions are coordinated with the responsible design team.',
   },
   'cad-drafting': {
@@ -75,5 +65,5 @@ export const internationalFaqs = [
   ['How does international coordination work?', 'Engineering delivery is based in Bengaluru, India. Discuss your time zone, preferred meeting windows, update frequency, and milestone schedule during project planning. Availability is agreed for each engagement; overseas office locations or round-the-clock support are not implied.'],
   ['Can we request confidentiality arrangements or an NDA?', 'Tell the team about your confidentiality requirements before sharing sensitive documents. Any NDA, permitted access, file-sharing method, and document-handling arrangements need to be agreed before an exchange of confidential project information.'],
   ['Which software and deliverable formats can be used?', 'Share your required authoring tools, versions, file formats, and exchange standards with the brief. Compatibility and the final delivery format should be confirmed in the proposal for your specific project.'],
-  ['Does the website form submit our enquiry automatically?', 'The form sends your enquiry and displays a confirmation once it is accepted. If confirmation is unavailable, you can open a draft in your email app and send it from there. Arrange document sharing directly with the team.'],
+  ['Does the website form submit our enquiry automatically?', 'The current form prepares a draft in your email application. Review and send that email to contact Slonix. It does not automatically submit or upload documents; arrange an appropriate sharing method with the team for confidential files.'],
 ]

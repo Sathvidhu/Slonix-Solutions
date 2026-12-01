@@ -1,217 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
 import { company, services, industries, advantages, process, articles } from './data'
 import { Arrow, Wordmark, SectionHeading, Modal } from './components/UI'
-import ContactForm from './components/ContactForm'
-import HomeHero from './components/HomeHero'
-import SiteFooter, { OfficeLocation } from './components/SiteFooter'
-import { serviceDetails } from './serviceDetails'
+import VideoHero from './components/VideoHero'
 import './App.css'
-import './brochure.css'
-import './motion.css'
 import useScrollMotion from './useScrollMotion'
-import { QualityApproach, Portfolio, InternationalFaqs, ServiceScope, ProjectFit } from './components/EngineeringContent'
+import { QualityApproach, Portfolio, InternationalFaqs, ServiceScope } from './components/EngineeringContent'
 
-function Header({ page, target }) {
-  const [open, setOpen] = useState(false)
-  const menu = useRef(null)
-
-  return <header className="site-header" onKeyDown={event => {
-    if (event.key === 'Escape' && open) {
-      setOpen(false)
-      menu.current?.focus()
-    }
-  }}>
-    <div className="container header-inner">
-      <a href="#home" aria-label="Slonix Solutions home" onClick={() => setOpen(false)}><Wordmark/></a>
-      <button ref={menu} className="menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
-      <nav id="main-navigation" className={`navigation ${open ? 'open' : ''}`} aria-label="Main navigation" onClick={() => setOpen(false)}>
-        <a href="#home" aria-current={page === 'home' && (!target || target === 'home') ? 'page' : undefined}>Home</a>
-        <a href="#services" aria-current={page === 'service' || target === 'services' ? 'location' : undefined}>Services</a>
-        <a href="#insights" aria-current={page === 'insights' ? 'page' : undefined}>Insights</a>
-        <a href="#about" aria-current={page === 'about' ? 'page' : undefined}>About</a>
-        <a href="#project-enquiry" className="nav-contact project-brief-cta">Send a Project Brief <Arrow/></a>
-      </nav>
-    </div>
-  </header>
+function Header() {
+ const [mobile,setMobile]=useState(false), [expanded,setExpanded]=useState(false)
+ const root=useRef(null), trigger=useRef(null)
+ useEffect(()=>{const close=e=>{if(e.key==='Escape'){setMobile(false);setExpanded(false);trigger.current?.focus()}};const outside=e=>{if(!root.current?.contains(e.target)){setMobile(false);setExpanded(false)}};document.addEventListener('keydown',close);document.addEventListener('pointerdown',outside);return()=>{document.removeEventListener('keydown',close);document.removeEventListener('pointerdown',outside)}},[])
+ const close=()=>{setMobile(false);setExpanded(false)}
+ return <header className="site-header" ref={root}><div className="container header-inner"><a href="#home" aria-label="Slonix Solutions home" onClick={close}><Wordmark/></a><button className="menu-toggle" aria-label={mobile?'Close navigation':'Open navigation'} aria-expanded={mobile} aria-controls="main-navigation" onClick={()=>setMobile(!mobile)}>{mobile?'×':'☰'}</button><nav id="main-navigation" className={`navigation ${mobile?'open':''}`} aria-label="Main navigation"><a href="#about" onClick={close}>The firm</a><div className="nav-programs"><button ref={trigger} aria-expanded={expanded} aria-controls="services-menu" onClick={()=>setExpanded(!expanded)}>Expertise <span aria-hidden="true">⌄</span></button>{expanded&&<div id="services-menu" className="dropdown"><p>DESIGNED AROUND YOUR PROJECT</p><a href="#services" onClick={close}>All engineering services <Arrow/></a>{services.map(s=><a href={`#service/${s.slug}`} key={s.slug} onClick={close}>{s.title}<Arrow/></a>)}</div>}</div><a href="#industries" onClick={close}>Industries</a><a href="#portfolio" onClick={close}>Portfolio</a><a href="#insights" onClick={close}>Insights</a><a href="#contact" className="nav-contact" onClick={close}>Let’s talk <Arrow/></a></nav></div></header>
 }
-
+function ContactForm() {
+ const [errors,setErrors]=useState({}),[draft,setDraft]=useState(null)
+ function submit(e){e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget));const next={};if(v.name.trim().length<2)next.name='Please enter your full name.';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()))next.email='Please enter a valid business email.';if(v.message.trim().length<10)next.message='Please describe your project in at least 10 characters.';setErrors(next);setDraft(null);if(Object.keys(next).length){e.currentTarget.elements[Object.keys(next)[0]].focus();return}const body=`Name: ${v.name}\nCompany: ${v.company}\nEmail: ${v.email}\nPhone: ${v.phone}\nCountry: ${v.country}\nService: ${v.service}\nEngagement: ${v.engagement}\n\n${v.message}`;setDraft(`mailto:${company.email}?subject=${encodeURIComponent('Project enquiry: '+v.service)}&body=${encodeURIComponent(body)}`)}
+ return <form className="contact-form" noValidate onSubmit={submit}><p className="eyebrow">TELL US WHAT YOU’RE BUILDING</p><div className="form-row">{[['name','Full name','text'],['company','Company name','text'],['email','Business email','email'],['phone','Phone number','tel'],['country','Country','text']].map(([id,label,type])=><label key={id} htmlFor={id}>{label}{['name','email'].includes(id)&&<span> *</span>}<input id={id} name={id} type={type} required={['name','email'].includes(id)} autoComplete={{name:'name',company:'organization',email:'email',phone:'tel',country:'country-name'}[id]} aria-invalid={!!errors[id]} aria-describedby={errors[id]?`${id}-error`:undefined}/>{errors[id]&&<small id={`${id}-error`} className="error">{errors[id]}</small>}</label>)}<label htmlFor="service">Service required<select id="service" name="service"><option>Help me define the scope</option>{services.map(s=><option key={s.slug}>{s.title}</option>)}</select></label></div><label htmlFor="engagement">Engagement type<select id="engagement" name="engagement">{['Project-Based Outsourcing','Dedicated Engineering Support','Long-Term Engineering Partnership','Other'].map(t=><option key={t}>{t}</option>)}</select></label><label htmlFor="message">Project description <span>*</span><textarea id="message" name="message" rows="4" placeholder="Share your scope, deliverables, and target timeline." required aria-invalid={!!errors.message} aria-describedby={errors.message?'message-error':undefined}/>{errors.message&&<small id="message-error" className="error">{errors.message}</small>}</label><p className="small-note">Prepare your enquiry below, then send it using your email app. You can attach drawings and specifications there.</p><button type="submit" className="button primary">Prepare project enquiry <Arrow/></button>{draft&&<div className="email-ready" role="status"><p>Your enquiry is ready. Open your email app, review the message, attach any project files, and send.</p><a className="text-link" href={draft}>Open email draft <Arrow/></a></div>}</form>
+}
 function About(){return <section id="about" className="section about-section" data-reveal><div className="container about-layout"><figure className="about-visual"><img src="/images/generated/collaboration.webp" alt="AI-generated illustration of engineers reviewing a building model; not Slonix staff" loading="lazy"/><figcaption>Collaboration at the heart of every deliverable · Illustrative image</figcaption></figure><div className="about-copy"><p className="eyebrow">THE FIRM / BENGALURU, INDIA</p><h2>Engineering expertise.<br/>Built on <em>collaboration.</em></h2><p>SLONIX SOLUTIONS is an engineering services company providing specialized design, drafting, modeling, and technical documentation support to businesses across global markets.</p><p>We work alongside engineering firms, architects, contractors, and infrastructure developers. Our mission is simple: dependable engineering support that helps you achieve your project objectives.</p><div className="intro-topics"><span>Quality</span><span>Integrity</span><span>Collaboration</span><span>Commitment</span></div><a className="text-link" href="#why-slonix">Discover the Slonix approach <Arrow/></a></div></div></section>}
-function ServiceGrid() {
-  return <section className="section services-directory" id="services" aria-labelledby="services-title">
-    <div className="container services-directory-layout">
-      <div className="services-intro">
-        <h2 id="services-title">Engineering<br className="services-title-break"/> services</h2>
-        <p>Design and documentation for energy and building projects.</p>
-      </div>
-      <ul className="brochure-services">
-        {services.map(service => <li key={service.slug}>
-          <a href={`#service/${service.slug}`}>
-            <img src={service.image} alt="" width="72" height="48" loading="lazy"/>
-            <span>{service.title}</span>
-            <Arrow/>
-          </a>
-        </li>)}
-      </ul>
-    </div>
-  </section>
-}
-
-const featuredExpertise = {
-  'solar-pv-design': 'Array layouts, single-line diagrams, and permit drawing packages for solar installers and developers.',
-  'bim-vdc': 'Architectural, structural, and MEP models, with clash review and coordination documentation for project teams.',
-}
-
-function FeaturedExpertise() {
-  return <section className="section featured-expertise" id="expertise" aria-labelledby="expertise-title">
-    <div className="container">
-      <div className="featured-expertise-heading">
-        <h2 id="expertise-title">Specialist expertise</h2>
-        <a className="text-link section-action" href="#services">View All Engineering Services <Arrow/></a>
-      </div>
-      <div className="featured-expertise-grid">
-        {services.filter(service => Object.hasOwn(featuredExpertise, service.slug)).map(service => <article key={service.slug}>
-          <div className="featured-expertise-copy">
-            <p className="eyebrow">{service.sector}</p>
-            <h3>{service.title}</h3>
-            <p>{featuredExpertise[service.slug]}</p>
-            <ul>{serviceDetails[service.slug].deliverables.map(item => <li key={item}>{item}</li>)}</ul>
-            <a className="text-link" href={`#service/${service.slug}`}>Explore {service.title} <Arrow/></a>
-          </div>
-        </article>)}
-      </div>
-    </div>
-  </section>
-}
-
-function Delivery(){return <section id="delivery" className="section delivery-section"><div className="container"><SectionHeading label="FLEXIBLE BY DESIGN" title="Your project. Your delivery model." text="From a defined scope to an extended team, choose support that fits the way you work."/><div className="delivery-grid">{[['01','Project-based outsourcing','A clear scope. A focused delivery.','Engineering outputs developed to your specifications, timelines, and documentation requirements.',['One-time projects','Peak workloads','Drawing & modeling backlogs']],['02','Dedicated engineering support','Your team, with more capacity.','Dedicated resources supporting ongoing projects and operational requirements.',['Long-term support','Continuous project workloads','Ongoing design documentation']]].map(([n,t,h,d,list])=><article className="delivery-card" key={n} data-reveal><span className="step-number">{n}</span><p className="eyebrow">{t}</p><h3>{h}</h3><p>{d}</p><ul>{list.map(l=><li key={l}>{l}</li>)}</ul><a className="text-link" href="#project-enquiry">Let’s find your fit <Arrow/></a></article>)}</div></div></section>}
+function ServiceGrid(){const [search,setSearch]=useState('');const filtered=services.filter(s=>`${s.title} ${s.topics.join(' ')}`.toLowerCase().includes(search.toLowerCase()));return <section className="section programs-section" id="services"><div className="container"><SectionHeading label="SEVEN DISCIPLINES. ONE ENGINEERING PARTNER." title={<>Technical depth.<br/>Practical possibilities.</>} text="Integrated engineering design and documentation, from renewable energy to the built environment."><label className="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Find a service" aria-label="Search engineering services" value={search} onChange={e=>setSearch(e.target.value)}/></label></SectionHeading><div className="expertise-grid">{filtered.map(s=><a className="expertise-card" href={`#service/${s.slug}`} key={s.slug} data-reveal><span className="service-index">0{services.indexOf(s)+1} <span>{s.sector}</span></span><h3>{s.title}</h3><p>{s.description}</p><span className="service-bottom">Explore capabilities <Arrow/></span></a>)}</div>{!filtered.length&&<div className="empty-state" role="status"><h3>No matching services.</h3><button className="text-link" onClick={()=>setSearch('')}>Show all services <Arrow/></button></div>}</div></section>}
+function Delivery(){return <section id="delivery" className="section delivery-section"><div className="container"><SectionHeading label="FLEXIBLE BY DESIGN" title="Your project. Your delivery model." text="From a defined scope to an extended team, choose support that fits the way you work."/><div className="delivery-grid">{[['01','Project-based outsourcing','A clear scope. A focused delivery.','Engineering outputs developed to your specifications, timelines, and documentation requirements.',['One-time projects','Peak workloads','Drawing & modeling backlogs']],['02','Dedicated engineering support','Your team, with more capacity.','Dedicated resources supporting ongoing projects and operational requirements.',['Long-term support','Continuous project workloads','Ongoing design documentation']]].map(([n,t,h,d,list])=><article className="delivery-card" key={n} data-reveal><span className="step-number">{n}</span><p className="eyebrow">{t}</p><h3>{h}</h3><p>{d}</p><ul>{list.map(l=><li key={l}>{l}</li>)}</ul><a className="text-link" href="#contact">Let’s find your fit <Arrow/></a></article>)}</div></div></section>}
 function Process(){return <section className="section process-section" id="process"><div className="container"><SectionHeading label="A CLEAR PROCESS. A CONSISTENT EXPERIENCE." title={<>From project brief<br/>to project delivery.</>}/><div className="process-grid">{process.map(([t,d],i)=><article data-reveal key={t}><span className="step-number">0{i+1}</span><h3>{t}</h3><p>{d}</p></article>)}</div></div></section>}
-function ProjectEnquiry({ service }) {
-  const id = 'project-enquiry'
-  return <section className="section contact-section project-enquiry" id={id} aria-labelledby={`${id}-title`}>
-    <div className="container contact-layout">
-      <div>
-        <h2 id={`${id}-title`} tabIndex={-1}>Tell us about your project</h2>
-        <p>Share the project location, scope, and target date so we can assess the work and discuss a proposal.</p>
-        <div className="enquiry-next-steps">
-          <h3>What happens next</h3>
-          <ol>
-            <li>We review the brief and follow up by email about the deliverables and any missing information.</li>
-            <li>We confirm the scope, review responsibilities, and target dates before preparing a proposal.</li>
-          </ol>
-        </div>
-        <div className="contact-links">
-          <a href={`mailto:${company.email}`}>{company.email}</a>
-          <a href={`tel:${company.telephone}`}>{company.phone}</a>
-        </div>
-        <OfficeLocation/>
-      </div>
-      <ContactForm key={service} service={service}/>
-    </div>
-  </section>
+function Home({setModal}){return <><VideoHero/><section id="approach" className="section intro-section" data-reveal><div className="container overlap-layout"><figure className="overlap-photo"><img src="/images/generated/studio.webp" alt="AI-generated design studio with a detailed architectural model" loading="lazy"/><figcaption>Built environment · Illustrative image</figcaption></figure><div className="overlap-panel"><p className="eyebrow">PRECISION IN DESIGN. CONFIDENCE IN DELIVERY.</p><h2>Engineering solutions.<br/>Built around <em>your projects.</em></h2><p>We transform engineering concepts into precise, practical, and project-ready solutions. From an individual deliverable to dedicated engineering support, our workflows adapt to your requirements.</p><div className="intro-topics"><span>Design & drafting</span><span>BIM & coordination</span><span>Technical documentation</span><span>Dedicated resources</span></div><a className="button secondary" href="#about">Discover Slonix <Arrow/></a></div></div></section><ServiceGrid/><section id="industries" className="section industry-section"><div className="container"><SectionHeading label="THE INDUSTRIES THAT BUILD TOMORROW" title={<>Different sectors.<br/>A shared ambition.</>} text="Engineering support shaped around the technical needs of your industry."/><div className="industry-layout"><figure><img src="/images/generated/industry.webp" alt="AI-generated industrial campus and infrastructure" loading="lazy"/><figcaption>Designing for the world taking shape.</figcaption></figure><div className="industry-list">{industries.map((s,i)=><a href="#contact" key={s} data-reveal><span>0{i+1}</span><h3>{s}</h3><Arrow/></a>)}</div></div></div></section><About/><section id="why-slonix" className="section edge-section"><div className="container"><SectionHeading label="YOUR SLONIX ADVANTAGE" title={<>Why international engineering<br/>teams work with Slonix.</>} text="Flexible engagement, defined deliverables, and a shared understanding of how the project will move forward."/><div className="advantage-grid">{advantages.map(([t,d],i)=><article key={t} data-reveal><span className="eyebrow">0{i+1} /</span><h3>{t}</h3><p>{d}</p></article>)}</div><QualityApproach/></div></section><Delivery/><Process/><section className="section global-section" id="global"><div className="container global-layout"><div><p className="eyebrow">LOCAL EXPERTISE. GLOBAL PROJECT SUPPORT.</p><h2>Based in Bengaluru.<br/>Built for <em>your world.</em></h2><p>Offshore engineering support delivered from Bengaluru, India, for businesses and project teams across international markets.</p><p>Agree meeting windows, communication channels, and milestone updates around your project. Time-zone overlap and resource availability are confirmed during planning.</p><a href="#contact" className="text-link">Connect with our team <Arrow/></a></div><div className="market-panel"><span className="market-caption">WELCOMING PROJECT ENQUIRIES FROM</span>{['United States','United Kingdom','Australia','Canada','Europe','Middle East'].map(m=><span className="market" key={m}>{m}<span aria-hidden="true">↗</span></span>)}<p>And other international markets.</p></div></div></section><Portfolio/><section className="section insights-section" id="insights"><div className="container"><SectionHeading label="ENGINEERING KNOWLEDGE. PRACTICAL PERSPECTIVES." title="A clearer perspective." text="Ideas on coordination, documentation, and engineering delivery."/><div className="insights-layout"><figure className="insights-photo"><img src="/images/generated/insights.webp" alt="AI-generated engineering workstation with a digital wireframe model" loading="lazy"/><figcaption>Better questions. More informed decisions.</figcaption></figure><div>{articles.map((a,i)=><article className="insight-card" key={a.title} data-reveal><span className="insight-number">0{i+1}</span><p className="eyebrow">{a.category}</p><h3>{a.title}</h3><button className="text-link" onClick={()=>setModal(a)}>Read perspective <Arrow/></button></article>)}</div></div></div></section><InternationalFaqs/><section className="photo-cta"><img src="/images/generated/banner.webp" alt="" loading="lazy"/><div className="cta-shade"/><div className="container"><div className="glass cta-panel" data-reveal><p className="eyebrow light">LET’S CREATE BETTER ENGINEERING OUTCOMES</p><h2>Your next project.<br/>Our shared focus.</h2><p>A defined scope or a long-term partnership.<br/>Let’s find the right way forward.</p><a className="button primary" href="#contact">Request a quote <Arrow/></a></div></div></section></>}
+function ServicePage({service:s}){return <><section className="service-hero"><img className="service-hero-image" src={s.image} alt={`AI-generated illustration of ${s.title}`} width="1536" height="1024" fetchPriority="high"/><div className="service-hero-shade"/><div className="container"><a className="text-link" href="#services">← All engineering services</a><p className="eyebrow">SLONIX EXPERTISE / {s.sector}</p><h1>{s.headline}</h1><p>{s.description}</p><a className="button primary" href="#contact">Discuss your requirements <Arrow/></a><span className="service-watermark" aria-hidden="true">0{services.indexOf(s)+1}</span></div></section><section className="section"><div className="container service-detail"><div><p className="eyebrow">OUR CAPABILITIES</p><h2>{s.title},<br/>down to the detail.</h2><p className="section-description">Specialized technical support, aligned with your project requirements and documentation standards.</p></div><div className="capability-list">{s.topics.map((t,i)=><div key={t} data-reveal><span>0{i+1}</span><h3>{t}</h3><Arrow/></div>)}</div></div></section><ServiceScope service={s}/><section className="section about-section"><div className="container service-detail"><div><p className="eyebrow">HOW WE WORK</p><h2>Aligned with your standards.<br/>Focused on your deliverables.</h2></div><div><p>{s.approach}</p>{s.note&&<p className="professional-note">{s.note}</p>}<a className="text-link" href="#contact">Plan your project with us <Arrow/></a></div></div></section><Delivery/><Process/><section className="section"><div className="container"><SectionHeading label="CONNECTED EXPERTISE" title="Explore related services."/><div className="related-services">{services.filter(x=>x.slug!==s.slug).map(x=><a href={`#service/${x.slug}`} key={x.slug}>{x.title}<Arrow/></a>)}</div></div></section></>}
+function App(){const [hash,setHash]=useState(window.location.hash),[modal,setModal]=useState(null);const service=services.find(s=>hash===`#service/${s.slug}`)
+ useEffect(()=>{const change=()=>setHash(window.location.hash);window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[])
+ useScrollMotion(service?.slug || 'home')
+ useEffect(()=>{document.title=service?`${service.title} | Slonix Solutions`:'Slonix Solutions — Engineering Excellence. Delivered Worldwide.';const target=hash.slice(1);requestAnimationFrame(()=>{if(service)window.scrollTo({top:0,behavior:'instant'});else if(target)document.getElementById(target)?.scrollIntoView()})},[hash,service])
+ return <><a className="skip-link" href="#main">Skip to content</a><Header/><main id="main">{service?<ServicePage key={service.slug} service={service}/>:<Home setModal={setModal}/>}<section className="section contact-section" id="contact"><div className="container contact-layout"><div><p className="eyebrow">LET’S DISCUSS YOUR NEXT ENGINEERING PROJECT</p><h2>Good projects start<br/>with a <em>conversation.</em></h2><p>Tell us about your scope, your team, and what comes next. We’ll explore the right engineering support for you.</p><div className="contact-links"><a href={`mailto:${company.email}`}>{company.email}<Arrow/></a><a href={`tel:${company.telephone}`}>{company.phone}<Arrow/></a></div><p className="address">{company.address}</p><div className="contact-assurance"><span>Project-based outsourcing</span><span>Dedicated engineering support</span><span>Long-term collaboration</span></div></div><ContactForm/></div></section></main><footer><div className="container footer-top"><div><a href="#home" aria-label="Slonix Solutions home"><Wordmark/></a><p>Your global partner<br/>in design engineering.</p></div><div><p className="eyebrow light">THE FIRM</p>{[['about','About Slonix'],['industries','Industries we serve'],['why-slonix','Why choose us'],['process','Our process'],['portfolio','Engineering capabilities'],['insights','Insights'],['faqs','Client FAQs']].map(([id,t])=><a href={`#${id}`} key={id}>{t}</a>)}</div><div><p className="eyebrow light">OUR EXPERTISE</p>{services.map(s=><a key={s.slug} href={`#service/${s.slug}`}>{s.title}</a>)}</div><div className="footer-message">Built on precision.<br/>Driven by collaboration.<br/><span>Let’s move forward. ↗</span><a className="text-link" href="#contact">Contact our team <Arrow/></a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Slonix Solutions. All rights reserved.</span><span>Bengaluru, India · Global project support</span><a href="#home">Back to top ↑</a></div></footer>{modal&&<Modal content={modal} onClose={()=>setModal(null)}/>}</>
 }
-
-function Home({ enquiryService }) {
-  return <>
-    <HomeHero/>
-    <FeaturedExpertise/>
-    <Portfolio limit={2}/>
-    <ServiceGrid/>
-    <ProjectEnquiry service={enquiryService}/>
-  </>
-}
-
-function CompanyPage() {
-  return <><About/><section id="approach" className="section intro-section" data-reveal><div className="container overlap-layout"><figure className="overlap-photo"><img src="/images/generated/studio.webp" alt="AI-generated design studio with a detailed architectural model" loading="lazy"/><figcaption>Built environment · Illustrative image</figcaption></figure><div className="overlap-panel"><p className="eyebrow">PRECISION IN DESIGN. CONFIDENCE IN DELIVERY.</p><h2>Engineering solutions.<br/>Built around <em>your projects.</em></h2><p>We transform engineering concepts into precise, practical, and project-ready solutions. From an individual deliverable to dedicated engineering support, our workflows adapt to your requirements.</p><div className="intro-topics"><span>Design & drafting</span><span>BIM & coordination</span><span>Technical documentation</span><span>Dedicated resources</span></div><a className="button secondary" href="#about">Discover Slonix <Arrow/></a></div></div></section><section id="industries" className="section industry-section"><div className="container"><SectionHeading label="THE INDUSTRIES THAT BUILD TOMORROW" title={<>Different sectors.<br/>A shared ambition.</>} text="Engineering support shaped around the technical needs of your industry."/><div className="industry-layout"><figure><img src="/images/generated/industry.webp" alt="AI-generated industrial campus and infrastructure" loading="lazy"/><figcaption>Designing for the world taking shape.</figcaption></figure><div className="industry-list">{industries.map((s,i)=><a href="#project-enquiry" key={s} data-reveal><span>0{i+1}</span><h3>{s}</h3><Arrow/></a>)}</div></div></div></section><section id="why-slonix" className="section edge-section"><div className="container"><SectionHeading label="YOUR SLONIX ADVANTAGE" title={<>Why international engineering<br/>teams work with Slonix.</>} text="Flexible engagement, defined deliverables, and a shared understanding of how the project will move forward."/><div className="advantage-grid">{advantages.map(([t,d],i)=><article key={t} data-reveal><span className="eyebrow">0{i+1} /</span><h3>{t}</h3><p>{d}</p></article>)}</div><QualityApproach/></div></section><Delivery/><Process/><section className="section global-section" id="global"><div className="container global-layout"><div><p className="eyebrow">LOCAL EXPERTISE. GLOBAL PROJECT SUPPORT.</p><h2>Based in Bengaluru.<br/>Built for <em>your world.</em></h2><p>Offshore engineering support delivered from Bengaluru, India, for businesses and project teams across international markets.</p><p>Agree meeting windows, communication channels, and milestone updates around your project. Time-zone overlap and resource availability are confirmed during planning.</p><a href="#project-enquiry" className="text-link">Connect with our team <Arrow/></a></div><div className="market-panel"><span className="market-caption">WELCOMING PROJECT ENQUIRIES FROM</span>{['United States','United Kingdom','Australia','Canada','Europe','Middle East'].map(m=><span className="market" key={m}>{m}<span aria-hidden="true">↗</span></span>)}<p>And other international markets.</p></div></div></section><InternationalFaqs/></>
-}
-
-function InsightsPage({ setModal }) {
-  const images = ['solar', 'bim', 'cad', 'mep', 'studio']
-
-  return <section className="section insights-section" id="insights" aria-labelledby="insights-title">
-    <div className="container">
-      <div className="insights-intro">
-        <h1 id="insights-title">Engineering insights</h1>
-      </div>
-      <div className="insights-grid">
-        {articles.map((article, index) => <article className={`insight-card${index < 2 ? ' insight-feature' : ''}`} key={article.title}>
-          <button type="button" className="insight-tile" onClick={() => setModal(article)}>
-            <img src={`/images/generated/${images[index]}.webp`} alt="" width="1536" height="1024" loading={index < 2 ? 'eager' : 'lazy'}/>
-            <span className="insight-tile-copy">
-              <span className="insight-category">{article.category}</span>
-              <span className="insight-tile-title">{article.title}</span>
-              <span className="insight-action">Read insight</span>
-            </span>
-          </button>
-        </article>)}
-      </div>
-    </div>
-  </section>
-}
-
-function ServicePage({service:s}){
- const detail = serviceDetails[s.slug]
- const contact = `#project-enquiry?service=${s.slug}`
- return <><section className="service-hero"><img className="service-hero-image" src={s.image} alt={`AI-generated illustration of ${s.title}`} width="1536" height="1024" fetchPriority="high"/><div className="service-hero-shade"/><div className="container"><a className="text-link" href="#services">← All engineering services</a><p className="eyebrow">SLONIX EXPERTISE / {s.sector}</p><h1>{s.title}</h1><p>{s.description}</p><a className="button primary" href={contact}>Discuss this service <Arrow/></a></div></section><section className="section brochure-section"><div className="container service-overview"><div><h2>Typical deliverables</h2><ul>{detail.deliverables.map(item => <li key={item}>{item}</li>)}</ul></div><aside><h2>Sample scope</h2><p><strong>{detail.sample}</strong></p><p>{detail.sampleScope}</p><a className="text-link" href={`#sample-${s.slug}`}>View work sample <Arrow/></a></aside></div></section><ProjectFit service={s}/><details className="container brochure-disclosure"><summary>Full capabilities and technical scope</summary><section className="section"><div className="container service-detail"><div><p className="eyebrow">OUR CAPABILITIES</p><h2>{s.headline}</h2><p className="section-description">Specialized technical support, aligned with your project requirements and documentation standards.</p></div><div className="capability-list">{s.topics.map((t,i)=><div key={t} data-reveal><span>0{i+1}</span><h3>{t}</h3><Arrow/></div>)}</div></div></section><ServiceScope service={s} contact={contact}/><section className="section about-section"><div className="container service-detail"><div><p className="eyebrow">HOW WE WORK</p><h2>Aligned with your standards.<br/>Focused on your deliverables.</h2></div><div><p>{s.approach}</p>{s.note&&<p className="professional-note">{s.note}</p>}<a className="text-link" href={contact}>Plan your project with us <Arrow/></a></div></div></section></details><div className="container service-enquiry"><a className="button primary" href={contact}>Discuss this service <Arrow/></a></div><section className="section"><div className="container"><SectionHeading label="CONNECTED EXPERTISE" title="Explore related services."/><div className="related-services">{services.filter(x=>x.slug!==s.slug).map(x=><a href={`#service/${x.slug}`} key={x.slug}>{x.title}<Arrow/></a>)}</div></div></section></>}
-const companySections = new Set(['about', 'approach', 'industries', 'why-slonix', 'delivery', 'process', 'global', 'faqs'])
-
-function App(){
-  const [hash, setHash] = useState(window.location.hash)
-  const [modal, setModal] = useState(null)
-  const [fragment, query] = hash.slice(1).split('?')
-  const target = fragment === 'contact' ? 'project-enquiry' : fragment
-  const service = services.find(item => target === `service/${item.slug}`)
-  const page = service ? 'service' : companySections.has(target) ? 'about' : target === 'portfolio' || target.startsWith('sample-') ? 'portfolio' : target === 'insights' ? target : 'home'
-  const view = service?.slug ?? page
-  const previousView = useRef(null)
-  const enquiryService = new URLSearchParams(query).get('service') ?? new URLSearchParams(window.location.search).get('service')
-  useScrollMotion(view)
-
-  useEffect(() => {
-    const change = () => {
-      setHash(window.location.hash)
-      setModal(null)
-    }
-    window.addEventListener('hashchange', change)
-    return () => window.removeEventListener('hashchange', change)
-  }, [])
-
-  useEffect(() => {
-    const title = service?.title ?? {about:'About', portfolio:'Work samples', insights:'Insights', 'project-enquiry':'Discuss a project', services:'Engineering services'}[target.startsWith('sample-') ? 'portfolio' : target]
-    document.title = title ? `${title} | Slonix Solutions` : 'Solar PV Design and BIM Services | Slonix Solutions'
-    const frame = requestAnimationFrame(() => {
-      const changedView = previousView.current !== view
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const behavior = changedView || reducedMotion ? 'instant' : 'smooth'
-      const anchor = target !== 'home' && document.getElementById(target)
-      if (anchor) anchor.scrollIntoView({ behavior })
-      else window.scrollTo({ top: 0, behavior })
-
-      if (target === 'project-enquiry') {
-        document.getElementById('project-enquiry-title')?.focus({ preventScroll: true })
-      } else if (changedView && previousView.current !== null) {
-        document.getElementById('main')?.focus({ preventScroll: true })
-      }
-      previousView.current = view
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [target, service, enquiryService, view])
-
-  return <>
-    <a className="skip-link" href="#main" onClick={event => {
-      event.preventDefault()
-      document.getElementById('main')?.focus()
-    }}>Skip to content</a>
-    <Header page={page} target={target}/>
-    <main id="main" key={view} className="page-view" tabIndex={-1}>
-      {page === 'service' && <ServicePage key={service.slug} service={service}/>}
-      {page === 'home' && <Home enquiryService={enquiryService}/>}
-      {page === 'about' && <CompanyPage/>}
-      {page === 'portfolio' && <Portfolio/>}
-      {page === 'insights' && <InsightsPage setModal={setModal}/>}
-    </main>
-    <SiteFooter/>
-    {modal && <Modal content={modal} onClose={() => setModal(null)}/>}
-  </>
-}
-
 export default App
