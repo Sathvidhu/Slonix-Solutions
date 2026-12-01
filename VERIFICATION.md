@@ -21,3 +21,16 @@ Browser verification: first service cards measured opacity 0 and translateY(64px
 ## Generated imagery refresh
 
 Created 12 distinct images with the built-in image generation tool. Replaced all repeated stock imagery in homepage sections and added individual service-page banner imagery. All generated assets converted to WebP (approximately 2.8 MB combined). Reviewed a contact sheet of all 12 outputs and checked portfolio crops, MEP desktop banner, and mobile banner. No duplicate image sources remain within the homepage content. Mobile document width remains within its viewport. Production build and diff whitespace checks pass. No new public tunnel was started.
+
+## Approved founder review phase — 17 November 2026
+
+- Clarified homepage service/client positioning and made project discussion the primary CTA, retaining the existing hero video, theme, imagery, and entrance motion.
+- Expanded seven service pages with scope, three deliverable groups, three client input groups, relevant project teams, review criteria, and quote CTAs. No software credentials or guaranteed availability were added.
+- Expanded the international trust section with an explicit quality review sequence. Clarified Bengaluru-based delivery and project-agreed coordination.
+- Added seven expandable illustrative scope briefs and eight international-client FAQs; clearly distinguished these from actual client work and technical drawings.
+- Refined the six-stage delivery workflow from initial enquiry through delivery/revisions.
+- Build and diff whitespace checks passed. Content mapping assertions passed for all seven services, six process steps, and eight FAQs.
+- Browser QA visited every service page, confirmed deliverable/input/review sections, opened FAQ and sample disclosures, checked desktop and 390px mobile layouts, and checked mobile navigation.
+- Scroll animation regression check: mobile service cards changed from opacity 0 / translateY(42px) above their entry point to opacity 1 on entry. Desktop pre-entry transform remains translateY(64px). Existing motion timings and theme tokens retained.
+- README content hash matches HEAD; no README changes made.
+- Backend submission, secure uploads, approved legal policies, and verified client portfolio documents remain outside this phase.

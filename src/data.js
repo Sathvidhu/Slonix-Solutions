@@ -1,7 +1,27 @@
+export const enquiryCampaignFields = ['utm_source', 'utm_medium', 'utm_campaign']
+export const enquiryProjectFields = [
+  ['location', 'Project location', 120],
+  ['projectType', 'Project type', 120],
+  ['timeline', 'Target date or timeline', 120],
+]
+
+export function formatProjectBrief(fields) {
+  return [
+    ['Name', fields.name],
+    ['Company', fields.company],
+    ['Email', fields.email],
+    ...enquiryProjectFields.map(([key, label]) => [label, fields[key]]),
+  ].filter(([, value]) => value?.trim())
+    .map(([label, value]) => `${label}: ${value.trim()}`)
+    .concat('', fields.message.trim()).join('\n')
+}
+
 export const company = {
   email: 'slonixbim.team@gmail.com', phone: '+91 8431752365', telephone: '+918431752365',
-  address: 'Hustlehub Tech Park, Somasundarapalya Main Rd, HSR Layout, Bengaluru, Karnataka 560102',
-  heroVideo: '/videos/construction_bg.mp4', heroPoster: '/images/construction-poster.jpg',
+  address: 'BHIVE Workspace HSR 27th Main',
+  mapsUrl: 'https://maps.app.goo.gl/28VR1idDHwAdj7S66',
+  heroVideo: '/videos/construction_bg.mp4',
+  heroPoster: '/images/construction-poster.jpg',
 }
 export const services = [
   { slug:'solar-pv-design', title:'Solar PV Design', sector:'Renewable energy', image:'/images/generated/solar.webp', headline:'Smarter solar design. Better project execution.', description:'Solar photovoltaic design and technical documentation for developers, installers, engineering consultants, and contractors.', topics:['Solar PV system design','Solar panel layout design','Single line diagrams (SLD)','Electrical design documentation','Solar permit drawing packages','Roof plans & site layouts'], approach:'We work with client-provided specifications, site information, design criteria, and applicable jurisdictional requirements to develop organized, review-ready solar deliverables.' },
@@ -14,23 +34,73 @@ export const services = [
 ]
 export const industries = ['Renewable Energy','Architecture & Construction','Commercial & Residential Buildings','Infrastructure Development','Engineering Consultancies','Real Estate Development','Industrial & Manufacturing Facilities']
 export const advantages = [
- ['Flexible engagement','Project-based outsourcing or dedicated resources, built around your requirements.'],
- ['Multidisciplinary expertise','Design, drafting, modeling, and documentation through one engineering partner.'],
- ['Structured quality checks','Technical accuracy, drawing consistency, and review against agreed specifications.'],
- ['Clear communication','Visibility into project status, milestones, deliverables, and revisions.'],
- ['Scalable support','Adapt engineering capacity to changing workloads and delivery schedules.'],
- ['Respect for confidentiality','Project information handled according to agreed security and data protection arrangements.'],
+ ['Flexible engagement models','Choose a defined project scope or dedicated engineering support. Agree capacity, responsibilities, and deliverables around your workload.'],
+ ['Structured documentation','Establish drawing conventions, model requirements, references, and handover expectations before execution.'],
+ ['Review before delivery','Check deliverables against the agreed scope, drawing standards, and project information, with open questions recorded for resolution.'],
+ ['Milestone-based communication','Set review points, update frequency, and communication channels during planning so both teams know what comes next.'],
+ ['Coordinated project inputs','Identify the latest reference information, assumptions, and missing inputs before they affect the delivery workflow.'],
+ ['Confidentiality by agreement','Discuss document access, sharing methods, and any NDA requirements before exchanging confidential project information.'],
 ]
 export const process = [
- ['Project discovery','Understand objectives, technical requirements, reference documents, and expected outcomes.'],
- ['Scope & proposal','Agree deliverables, timelines, and a suitable project proposal.'],
- ['Project planning','Establish workflows, resources, communication channels, and milestones.'],
- ['Engineering execution','Develop the agreed design, drafting, modeling, and documentation.'],
- ['Internal review','Check outputs against drawing standards, specifications, and agreed requirements.'],
- ['Client delivery','Submit deliverables and coordinate feedback and revisions within the defined scope.'],
+ ['Initial enquiry','Share the required service, project stage, location, reference information, and target timeline.'],
+ ['Technical discussion','Clarify the engineering scope, available inputs, design responsibilities, and expected deliverables.'],
+ ['Scope & proposal','Agree the package, milestones, review criteria, revision allowances, and commercial terms.'],
+ ['Kick-off & handover','Confirm reference documents, standards, communication channels, and project responsibilities.'],
+ ['Execution & QA review','Develop the agreed deliverables and check them against the project requirements, recording open issues.'],
+ ['Delivery & revisions','Submit an organized package, review client feedback, and coordinate revisions within the agreed scope.'],
 ]
 export const articles = [
- {title:'The role of BIM in modern construction projects', category:'BIM & VDC', body:'A coordinated digital model helps project teams understand how architectural, structural, and building service information fits together. Agree model responsibilities and levels of development at the outset. Regular coordination reviews can surface conflicts earlier, while organized model-based drawings and schedules keep information easier to use. A model supports decision-making; its usefulness depends on the quality and consistency of the information supplied.'},
- {title:'Why engineering firms outsource CAD drafting', category:'PROJECT DELIVERY', body:'External drafting support can help a team respond to peak workloads and organize drawing backlogs. A clear scope should identify source information, drawing standards, file formats, review responsibilities, and revision allowances. Start with a well-defined deliverable and agree a review milestone before scaling the engagement. Consistent communication helps an extended team work with your existing process.'},
- {title:'How MEP coordination improves construction workflows', category:'BUILDING SYSTEMS', body:'Mechanical, electrical, and plumbing layouts share limited space with architectural and structural elements. Coordination brings these inputs together so that project teams can review routing, access, and potential conflicts. Record issues, assign responsibilities, and track changes through agreed review cycles. Coordinated documentation supports site planning, while final design decisions and approvals remain with the responsible professionals.'},
+  {
+    title: 'Preparing a rooftop PV package',
+    category: 'Solar PV design',
+    summary: 'Give your drafting team a usable roof plan, equipment information, and a clear submission scope.',
+    body: [
+      'Share a current roof plan, site photos, and a marked-up array area.',
+      'Include module and inverter data, plus the proposed electrical connection point.',
+      'Confirm which drawings the authority or utility needs and who submits them.',
+    ],
+    source: { label: 'U.S. Department of Energy rooftop solar permitting guide', url: 'https://www.energy.gov/cmei/systems/permitting-and-inspection-rooftop-solar' },
+    service: 'solar-pv-design',
+  },
+  {
+    title: 'From clash detection to resolution',
+    category: 'BIM & VDC',
+    summary: 'Help the right discipline find, review, and close an issue with a clear viewpoint and owner.',
+    body: [
+      'Record the model revision, level, grid reference, and a saved viewpoint.',
+      'Assign an owner and use the status to show what still needs a decision.',
+      'Check the revised model before closing the issue.',
+    ],
+    source: { label: 'Autodesk guidance on assigning clashes and updating their status', url: 'https://help.autodesk.com/cloudhelp/2026/ENU/Navisworks-Clash-Detective/files/GUID-B354BA25-836F-4244-AD5F-1B779B32A4D9.htm' },
+    service: 'bim-vdc',
+  },
+  {
+    title: 'Scoping a CAD drafting package',
+    category: 'Project delivery',
+    summary: 'Start with a defined group of sheets and agree how the first review will work.',
+    body: [
+      'Send marked-up drawings and one example of your preferred drawing standard.',
+      'Agree editable formats, review milestones, and revision allowances before drafting.',
+    ],
+    service: 'cad-drafting',
+  },
+  {
+    title: 'Reviewing MEP coordination',
+    category: 'Building systems',
+    summary: 'Review installation space, access, and discipline interfaces alongside geometric conflicts.',
+    body: [
+      'Start with congested ceilings, risers, and areas that need maintenance access.',
+      'Record the location, decision owner, and next action for each issue.',
+    ],
+    service: 'mep-design',
+  },
+  {
+    title: 'Handing over drawings and models',
+    category: 'Quality & handover',
+    summary: 'Make it easy for the receiving team to identify the issue version, open decisions, and review files.',
+    body: [
+      'List the issued files, revisions, and intended use in a drawing or model register.',
+      'Include open decisions and confirm which model revision the drawings came from.',
+    ],
+  },
 ]

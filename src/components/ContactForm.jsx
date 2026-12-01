@@ -1,0 +1,117 @@
+import { useRef, useState } from 'react'
+import { company, enquiryCampaignFields, enquiryProjectFields, formatProjectBrief, services } from '../data'
+import { Arrow } from './UI'
+
+const emailOnly = import.meta.env.MODE === 'review'
+
+function enquiryDraft(fields) {
+  const service = services.find(item => item.slug === fields.service)?.title
+  const subject = `Slonix project enquiry | ${service ?? 'General enquiry'}`
+  const body = formatProjectBrief(fields)
+  return {
+    url: `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`,
+    text: `Subject: ${subject}\n\n${body}`,
+  }
+}
+
+export default function ContactForm({ service }) {
+  const [status, setStatus] = useState('idle')
+  const [emailDraft, setEmailDraft] = useState(null)
+  const [copyStatus, setCopyStatus] = useState('')
+  const pending = useRef(false)
+  const attempt = useRef(null)
+
+  async function copyBrief() {
+    try {
+      await navigator.clipboard.writeText(emailDraft.text)
+      setCopyStatus('Brief copied.')
+    } catch {
+      setCopyStatus('Select and copy your brief below.')
+    }
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    if (pending.current) return
+    const form = event.currentTarget
+    const fields = Object.fromEntries(new FormData(form))
+    setCopyStatus('')
+    if (emailOnly) {
+      setEmailDraft(enquiryDraft(fields))
+      setStatus('draft')
+      return
+    }
+    pending.current = true
+    const campaignParams = new URLSearchParams(window.location.search)
+    const campaign = Object.fromEntries(enquiryCampaignFields
+      .map(key => [key, campaignParams.get(key)?.trim().slice(0, 120)])
+      .filter(([, value]) => value))
+    const payload = JSON.stringify({ ...fields, campaign })
+    setStatus('sending')
+
+    try {
+      if (attempt.current?.payload !== payload) {
+        attempt.current = { payload, id: crypto.randomUUID() }
+      }
+      const result = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': attempt.current.id },
+        body: payload,
+        signal: AbortSignal.timeout(15000),
+      })
+      const confirmation = await result.json()
+      if (!result.ok || confirmation.received !== true) throw new Error('Enquiry not accepted')
+      form.reset()
+      attempt.current = null
+      setStatus('sent')
+    } catch {
+      setEmailDraft(enquiryDraft(fields))
+      setStatus('error')
+    } finally {
+      pending.current = false
+    }
+  }
+
+  return <form className="contact-form" onSubmit={submit} onChange={() => {
+    if (status === 'draft' || status === 'error' || status === 'sent') {
+      setStatus('idle')
+      setCopyStatus('')
+    }
+  }} aria-label="Project enquiry">
+    <fieldset disabled={status === 'sending'}>
+      <div className="form-row">
+        <label>Name <span>*</span><input name="name" autoComplete="name" required maxLength={100}/></label>
+        <label>Work email <span>*</span><input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
+      </div>
+      <div className="form-row">
+        <label>Company <span>*</span><input name="company" autoComplete="organization" required minLength={2} maxLength={120}/></label>
+        <label>Service<select name="service" defaultValue={services.some(item => item.slug === service) ? service : ''}>
+        <option value="">Help me choose</option>
+        {services.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+        </select></label>
+      </div>
+      <div className="form-row">
+        {enquiryProjectFields.slice(0, 2).map(([key, label, max]) => <label key={key}>{label}<input name={key} maxLength={max}/></label>)}
+      </div>
+      {enquiryProjectFields.slice(2).map(([key, label, max]) => <label key={key}>{label}<input name={key} maxLength={max}/></label>)}
+      <label>Project brief <span>*</span><textarea name="message" rows={4} required minLength={10} maxLength={4000} placeholder="What drawings, models, or coordination work do you need?"/></label>
+      <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+      <p className="form-use-note">{emailOnly ? 'This preview prepares your brief for email.' : 'We’ll use these details to respond to your enquiry.'} Ask us about NDA and file-sharing arrangements before sending confidential files.</p>
+      <button className="button primary project-brief-cta enquiry-submit" type="submit">
+        {emailOnly ? 'Prepare Brief for Email' : status === 'sending' ? 'Sending…' : 'Send Project Enquiry'} <Arrow/>
+      </button>
+    </fieldset>
+    <div className="enquiry-status" role="status">
+      {status === 'sent' && <p>Your enquiry has been received. We’ll reply to the work email you provided.</p>}
+      {status === 'draft' && <p>Your brief is ready to email.</p>}
+      {status === 'error' && <p>We couldn’t confirm receipt. Try again or send your brief by email.</p>}
+    </div>
+    {(status === 'draft' || status === 'error') && <div className="enquiry-actions">
+      <a href={emailDraft.url}>Open email draft</a>
+      <button type="button" onClick={copyBrief}>Copy brief</button>
+      <p>Send to {company.email}</p>
+      <div role="status">{copyStatus}</div>
+      {copyStatus.startsWith('Select') && <textarea readOnly aria-label="Prepared brief" value={emailDraft.text} rows={5}/>}
+    </div>}
+  </form>
+}
