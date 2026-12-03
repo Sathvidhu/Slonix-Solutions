@@ -3,7 +3,7 @@ import { services } from './data.js'
 export const siteOrigin = 'https://slonixsolutions.in'
 
 export const routes = [
-  { path: '/', target: '', title: 'Solar PV Design and BIM Services', description: 'Slonix Solutions prepares solar PV drawings, building models and clash reviews from Bengaluru.', image: '/images/construction-poster.jpg' },
+  { path: '/', target: '', title: 'Solar PV Design and BIM Services', description: 'Slonix Solutions prepares solar PV drawings, building models and clash reviews from Bengaluru.', image: '/images/generated/solar.webp' },
   { path: '/about/', target: 'about', title: 'About', description: 'Learn how Slonix Solutions scopes, coordinates and delivers engineering documentation from Bengaluru.' },
   { path: '/work/', target: 'portfolio', title: 'Work samples', description: 'Explore illustrative solar PV drawings and BIM coordination deliverables.' },
   { path: '/insights/', target: 'insights', title: 'Insights', description: 'Read Slonix guides on solar PV design and building information modeling.' },

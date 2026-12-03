@@ -37,12 +37,11 @@ These are illustrative learning examples, rather than a portfolio of completed S
 
 - **Website:** [slonixsolutions.in](https://slonixsolutions.in/)
 - **Email:** [slonixbim.team@gmail.com](mailto:slonixbim.team@gmail.com)
-- **Phone:** [+91 8431752365](tel:+918431752365)
 - **Office:** [BHIVE Workspace HSR 27th Main](https://maps.app.goo.gl/28VR1idDHwAdj7S66), Bengaluru, India.
 
 ## Home hero
 
-Keep the engineering background video muted, autoplaying, inline, and continuously looping. Use the poster as the loading and playback fallback.
+The homepage showcases the solar PV and BIM illustration and sample links. Visitors choose which sample to view. Motion follows the browser’s reduced-motion preference.
 
 ## Engineering site enquiry form
 

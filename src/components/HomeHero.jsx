@@ -1,52 +1,67 @@
-import { useEffect, useRef } from 'react'
-import { company } from '../data'
-import { Arrow } from './UI'
+import { useState } from 'react'
+
+const showcases = [
+  {
+    theme: 'solar',
+    name: 'Solar PV',
+    title: 'Solar PV design.',
+    accent: 'Permit drawings.',
+    description: 'Array layouts, single-line diagrams, and permit drawing packages for solar installers and EPC teams.',
+    image: '/images/generated/solar.webp',
+    alt: 'Illustrative solar panel array at sunset',
+    deliverable: 'Rooftop PV drawing package',
+    sample: '/work-samples/rooftop-pv.html',
+    drawing: '/work-samples/pv-01-roof-plan.svg',
+  },
+  {
+    theme: 'bim',
+    name: 'BIM / VDC',
+    title: 'BIM / VDC.',
+    accent: 'Clash reviews.',
+    description: 'Coordinated architectural, structural, and MEP models for design and construction teams.',
+    image: '/images/generated/bim.webp',
+    alt: 'Illustrative cutaway of a building coordination model',
+    deliverable: 'Office BIM coordination review',
+    sample: '/work-samples/office-bim.html',
+  },
+]
 
 export default function HomeHero() {
-  const background = useRef(null)
+  const [selected, setSelected] = useState(0)
+  const showcase = showcases[selected]
 
-  useEffect(() => {
-    const video = background.current
-    function resume() {
-      if (document.hidden || !video.paused) return
-      video.muted = true
-      video.play().catch(() => {
-        // The poster remains visible if the browser blocks playback.
-      })
-    }
-
-    resume()
-    document.addEventListener('visibilitychange', resume)
-    window.addEventListener('pageshow', resume)
-    return () => {
-      document.removeEventListener('visibilitychange', resume)
-      window.removeEventListener('pageshow', resume)
-    }
-  }, [])
-
-  return <section id="home" className="lead-hero" aria-labelledby="home-title">
-    <img className="lead-hero-poster" src={company.heroPoster} alt="" width="1600" height="900" fetchPriority="high"/>
-    <video ref={background} className="lead-hero-video" src={company.heroVideo} poster={company.heroPoster} autoPlay loop muted playsInline aria-hidden="true"/>
-    <div className="container lead-hero-layout">
-      <div className="lead-hero-copy">
-        <p className="eyebrow">Engineering design services</p>
-        <h1 id="home-title">Solar PV drawings and <span>BIM coordination</span></h1>
-        <p>From Bengaluru, we prepare permit drawing packages for solar installers and EPCs and help design and construction teams identify clashes in building models.</p>
-        <div className="button-row">
-          <a className="button primary project-brief-cta" href="#project-enquiry">Send a Project Brief <Arrow/></a>
-          <a className="button secondary" href="#home-work">View Sample Deliverables</a>
+  return <section id="home" className="studio-hero" data-theme={showcase.theme} aria-labelledby="home-title">
+    <div className="container studio-hero-layout">
+      <div className="studio-hero-copy">
+        <p className="studio-kicker">Engineering design from Bengaluru</p>
+        <div key={showcase.theme} className="studio-hero-message">
+          <h1 id="home-title">{showcase.title}<br/><span>{showcase.accent}</span></h1>
+          <p className="studio-hero-description">{showcase.description}</p>
+        </div>
+        <div className="studio-hero-actions">
+          <a className="button primary" href="#project-enquiry">Send a Project Brief</a>
+          <a className="studio-text-link" href="#home-work">Explore sample work</a>
         </div>
       </div>
-      <nav className="lead-hero-services" aria-label="Specialist services">
-        <a href="/services/solar-pv-design/">
-          <img src="/images/generated/solar.webp" alt="" width="80" height="48"/>
-          <strong>Solar PV Design</strong>
-        </a>
-        <a href="/services/bim-vdc/">
-          <img src="/images/generated/bim.webp" alt="" width="80" height="48"/>
-          <strong>BIM &amp; VDC</strong>
-        </a>
-      </nav>
+      <div className="studio-showcase">
+        <figure className="studio-showcase-figure">
+          {showcases.map((item, index) => (
+            <img key={item.theme} src={item.image} alt={item.alt} width="1536" height="1024"
+              aria-hidden={index !== selected} fetchPriority={index === 0 ? 'high' : 'low'}/>
+          ))}
+          <figcaption className="studio-showcase-caption" aria-live="polite">
+            <a href={showcase.sample}>
+              {showcase.drawing && <img src={showcase.drawing} alt="" width="760" height="540"/>}
+              <span><small>Illustrative sample</small><strong>{showcase.deliverable}</strong></span>
+            </a>
+          </figcaption>
+        </figure>
+        <div className="studio-showcase-controls" role="group" aria-label="Choose sample work">
+          {showcases.map((item, index) => (
+            <button key={item.name} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{item.name}</button>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 }

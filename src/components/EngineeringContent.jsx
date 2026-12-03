@@ -2,18 +2,18 @@ import { services } from '../data'
 import { serviceDetails, internationalFaqs } from '../serviceDetails'
 import { Arrow, SectionHeading } from './UI'
 
-const samplePreviews = {
-  'solar-pv-design': [
+const homeSamplePreviews = {
+  'cad-drafting': [
     'Drawing index',
-    ['PV-01', 'Roof plan and module layout'],
-    ['PV-02', 'Inverter and equipment locations'],
-    ['PV-03', 'Electrical single-line diagram'],
+    ['A-01', 'Dimensioned floor plan from markups'],
+    ['A-02', 'Sections and drawing references'],
+    ['Register', 'Sheet titles and revision history'],
   ],
-  'bim-vdc': [
-    'Coordination issue record',
-    ['Issue', 'Supply duct crossing a structural beam'],
-    ['Location', 'Level 2, east corridor'],
-    ['Action', 'Review an alternate route with the MEP team'],
+  'mep-design': [
+    'Building services layouts',
+    ['M-01', 'Ventilation and duct routes'],
+    ['E-01', 'Electrical equipment and distribution'],
+    ['P-01', 'Plumbing routes and fixture connections'],
   ],
 }
 
@@ -33,25 +33,79 @@ export function QualityApproach() {
   </div>
 }
 
-export function Portfolio({limit}) {
-  const DeliverablesHeading = limit ? 'h4' : 'h3'
-  return <section id={limit ? 'home-work' : 'portfolio'} className="section portfolio-section brochure-section"><div className="container">
-    <SectionHeading heading={limit ? 'h2' : 'h1'} title={limit ? 'Sample deliverables' : 'Engineering work samples'} text={limit ? 'Illustrative examples of how a drawing package or coordination issue can be documented.' : 'Illustrative briefs with example deliverables and AI-generated service imagery.'}/>
-    <div className={limit ? 'deliverables-grid' : 'project-grid capability-projects'}>{(limit ? services.slice(0,limit) : services).map(s=>{const detail=serviceDetails[s.slug];return <article id={`sample-${s.slug}`} className={limit ? 'deliverable-card' : 'project-card sample-card'} key={s.slug}>
-      {limit ? <><div className="deliverable-image">
-        <img src={s.image} alt="" width="1536" height="1024" loading="lazy"/>
-        <span>Illustrative sample</span>
-      </div><div className="deliverable-heading">
-        <p className="eyebrow">{s.title}</p><h3>{detail.sample}</h3>
-        <div className="deliverable-preview">
-          <h4>{samplePreviews[s.slug][0]}</h4>
-          <dl>{samplePreviews[s.slug].slice(1).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+function SampleBrief({service, detail}) {
+  return <details className="sample-details">
+    <summary>Read sample brief</summary>
+    <div>
+      <p>{detail.sampleScope}</p>
+      <h4>Example deliverables</h4>
+      <ul>{detail.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+      <a className="text-link" href={`/?service=${service.slug}#project-enquiry`}>Enquire about similar work</a>
+    </div>
+  </details>
+}
+
+function WorkCard({service}) {
+  const detail = serviceDetails[service.slug]
+  const sheet = projectSheets[service.slug]
+
+  return <article className="work-card" id={`sample-${service.slug}`}>
+    <img src={service.image} alt="" width="1536" height="1024" loading="lazy"/>
+    <div className="work-card-content">
+      <p className="eyebrow">{service.title}</p>
+      <h3>{detail.sample}</h3>
+      <div className="work-card-links">
+        {sheet && <a className="text-link" href={sheet}>Open demonstration sheet<span className="sr-only"> for {service.title}</span></a>}
+        <a className="text-link" href={`/services/${service.slug}/`}>View service<span className="sr-only"> for {service.title}</span></a>
+      </div>
+      <SampleBrief service={service} detail={detail}/>
+    </div>
+  </article>
+}
+
+export function Portfolio({home = false}) {
+  if (!home) {
+    return <section id="portfolio" className="section work-library">
+      <div className="container">
+        <SectionHeading heading="h1" title="Engineering work samples" text="Browse demonstration sheets and sample briefs. All examples are illustrative, with AI-generated service imagery."/>
+        <section className="work-library-group" aria-labelledby="work-sheets-title">
+          <h2 id="work-sheets-title">Demonstration sheets</h2>
+          <div className="work-library-grid work-library-grid--featured">
+            {services.filter(service => Object.hasOwn(projectSheets, service.slug)).map(service => <WorkCard key={service.slug} service={service}/>)}
+          </div>
+        </section>
+        <section className="work-library-group" aria-labelledby="work-briefs-title">
+          <h2 id="work-briefs-title">Sample briefs</h2>
+          <div className="work-library-grid">
+            {services.filter(service => !Object.hasOwn(projectSheets, service.slug)).map(service => <WorkCard key={service.slug} service={service}/>)}
+          </div>
+        </section>
+      </div>
+    </section>
+  }
+
+  const samples = services.filter(service => Object.hasOwn(homeSamplePreviews, service.slug))
+  return <section id="home-work" className="section portfolio-section brochure-section"><div className="container">
+    <SectionHeading title="Sample deliverables" text="Illustrative examples of CAD drawing sets and coordinated MEP layouts."/>
+    <div className="deliverables-grid">{samples.map(service => {
+      const detail = serviceDetails[service.slug]
+      const [heading, ...entries] = homeSamplePreviews[service.slug]
+      return <article id={`sample-${service.slug}`} className="deliverable-card" key={service.slug}>
+        <div className="deliverable-image">
+          <img src={service.image} alt="" width="1536" height="1024" loading="lazy"/>
+          <span>Illustrative sample</span>
         </div>
-      </div></> : <a href={`/services/${s.slug}/`} className="project-open"><div className="project-photo"><img src={s.image} alt={`AI-generated ${s.title} illustration`} width="1536" height="1024" loading="lazy"/><span>ILLUSTRATIVE SCOPE</span></div><span className="project-meta">{s.title}<span>{s.sector}</span></span><h2>{detail.sample}<Arrow/></h2></a>}
-      {projectSheets[s.slug] && <div className="sample-sheet-link"><a className="text-link" href={projectSheets[s.slug]} aria-label={`Open demonstration sheet for ${detail.sample}`}>Open Demonstration Sheet <Arrow/></a></div>}
-      <details className="sample-details"><summary>Explore the sample brief <span aria-hidden="true">+</span></summary><div><p>{detail.sampleScope}</p><DeliverablesHeading>Example deliverables</DeliverablesHeading><ul>{detail.deliverables.map(d=><li key={d}>{d}</li>)}</ul><a className="text-link" href={`/?service=${s.slug}#project-enquiry`}>Enquire about similar work</a></div></details>
-    </article>})}</div>
-    {limit && <a className="text-link brochure-all-samples section-action" href="/work/">View All Work Samples <Arrow/></a>}
+        <div className="deliverable-heading">
+          <p className="eyebrow">{service.title}</p><h3>{detail.sample}</h3>
+          <div className="deliverable-preview">
+            <h4>{heading}</h4>
+            <dl>{entries.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          </div>
+          <a className="text-link" href={`/services/${service.slug}/`}>Explore {service.title} <Arrow/></a>
+        </div>
+      </article>
+    })}</div>
+    <a className="text-link brochure-all-samples section-action" href="/work/">View All Work Samples <Arrow/></a>
   </div></section>
 }
 

@@ -8,6 +8,7 @@ import { serviceDetails } from './serviceDetails'
 import './App.css'
 import './brochure.css'
 import './motion.css'
+import './studio.css'
 import { routeTarget } from './routes'
 import useScrollMotion from './useScrollMotion'
 import { QualityApproach, Portfolio, InternationalFaqs, ServiceScope, ProjectFit } from './components/EngineeringContent'
@@ -28,9 +29,10 @@ function Header({ page, target }) {
       <nav id="main-navigation" className={`navigation ${open ? 'open' : ''}`} aria-label="Main navigation" onClick={() => setOpen(false)}>
         <a href="/" aria-current={page === 'home' && (!target || target === 'home') ? 'page' : undefined}>Home</a>
         <a href="/#services" aria-current={page === 'service' || target === 'services' ? 'location' : undefined}>Services</a>
+        <a href="/work/" aria-current={page === 'portfolio' ? 'page' : undefined}>Work</a>
         <a href="/insights/" aria-current={page === 'insights' ? 'page' : undefined}>Insights</a>
         <a href="/about/" aria-current={page === 'about' ? 'page' : undefined}>About</a>
-        <a href="/#project-enquiry" className="nav-contact project-brief-cta">Send a Project Brief <Arrow/></a>
+        <a href="/#project-enquiry" className="nav-contact project-brief-cta">Send a Project Brief</a>
       </nav>
     </div>
   </header>
@@ -63,28 +65,36 @@ function ServiceGrid() {
   </section>
 }
 
-const featuredExpertise = {
-  'solar-pv-design': 'Array layouts, single-line diagrams, and permit drawing packages for solar installers and developers.',
-  'bim-vdc': 'Architectural, structural, and MEP models, with clash review and coordination documentation for project teams.',
-}
-
 function FeaturedExpertise() {
+  const [selectedSlug, setSelectedSlug] = useState(services[0].slug)
+
   return <section className="section featured-expertise" id="expertise" aria-labelledby="expertise-title">
     <div className="container">
       <div className="featured-expertise-heading">
-        <h2 id="expertise-title">Specialist expertise</h2>
-        <a className="text-link section-action" href="/#services">View All Engineering Services <Arrow/></a>
+        <h2 id="expertise-title">Where we can help</h2>
       </div>
-      <div className="featured-expertise-grid">
-        {services.filter(service => Object.hasOwn(featuredExpertise, service.slug)).map(service => <article key={service.slug}>
-          <div className="featured-expertise-copy">
-            <p className="eyebrow">{service.sector}</p>
-            <h3>{service.title}</h3>
-            <p>{featuredExpertise[service.slug]}</p>
-            <ul>{serviceDetails[service.slug].deliverables.map(item => <li key={item}>{item}</li>)}</ul>
-            <a className="text-link" href={`/services/${service.slug}/`}>Explore {service.title} <Arrow/></a>
-          </div>
-        </article>)}
+      <div className="service-preview-layout">
+        {services.map(service => {
+          const active = selectedSlug === service.slug
+          const detail = serviceDetails[service.slug]
+          const panelId = `expertise-${service.slug}`
+          return <article className="service-preview-card" key={service.slug} data-active={active}
+            onPointerEnter={event => { if (event.pointerType === 'mouse') setSelectedSlug(service.slug) }}>
+            <img className="service-preview-image" src={service.image} alt="" width="1536" height="1024" loading="lazy"/>
+            <button className="service-preview-trigger" type="button" aria-label={service.title}
+              aria-expanded={active} aria-controls={panelId} onFocus={event => {
+                if (event.target.matches(':focus-visible')) setSelectedSlug(service.slug)
+              }} onClick={() => setSelectedSlug(service.slug)}>
+              <span aria-hidden="true">{service.title}</span>
+            </button>
+            <div className="service-preview-copy" id={panelId} hidden={!active}>
+              <p className="eyebrow">{service.sector}</p>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <ul>{detail.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+            </div>
+          </article>
+        })}
       </div>
     </div>
   </section>
@@ -97,7 +107,7 @@ function ProjectEnquiry({ service }) {
   return <section className="section contact-section project-enquiry" id={id} aria-labelledby={`${id}-title`}>
     <div className="container contact-layout">
       <div>
-        <h2 id={`${id}-title`} tabIndex={-1}>Tell us about your project</h2>
+        <h2 id={`${id}-title`} tabIndex={-1}>Let’s scope your project.</h2>
         <p>Tell us what drawings, models, or coordination work you need. We’ll reply by email with questions or to discuss the scope.</p>
         <div className="enquiry-next-steps">
           <h3>What happens next</h3>
@@ -108,7 +118,6 @@ function ProjectEnquiry({ service }) {
         </div>
         <div className="contact-links">
           <a href={`mailto:${company.email}`}>{company.email}</a>
-          <a href={`tel:${company.telephone}`}>{company.phone}</a>
         </div>
         <OfficeLocation/>
       </div>
@@ -120,8 +129,8 @@ function ProjectEnquiry({ service }) {
 function Home({ enquiryService }) {
   return <>
     <HomeHero/>
+    <Portfolio home/>
     <FeaturedExpertise/>
-    <Portfolio limit={2}/>
     <ProjectEnquiry service={enquiryService}/>
     <ServiceGrid/>
   </>

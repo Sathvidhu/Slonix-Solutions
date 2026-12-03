@@ -1,17 +1,14 @@
 @media (prefers-reduced-motion: no-preference) {
   :root { --motion-ease: cubic-bezier(.22,1,.36,1); }
 
-  .lead-hero-copy > *, .lead-hero-services > a, .service-hero .container > :not(.service-watermark) {
+  .service-hero .container > :not(.service-watermark) {
     animation: motion-enter 1.25s var(--motion-ease) both;
   }
-  .lead-hero-copy h1, .service-hero h1 {
+  .service-hero h1 {
     animation: title-enter 1.45s 160ms var(--motion-ease) both;
   }
-  .lead-hero h1 + p, .service-hero h1 + p { animation-delay: 380ms; }
-  .lead-hero .button-row, .service-hero .button-row { animation-delay: 560ms; }
-  .lead-hero-services > a { animation-delay: 700ms; }
-  .lead-hero-services > a + a { animation-delay: 860ms; }
-  .lead-hero-copy > :focus-within, .lead-hero-services > a:focus-visible { animation: none; }
+  .service-hero h1 + p { animation-delay: 380ms; }
+  .service-hero .button-row { animation-delay: 560ms; }
 
   .motion-ready[data-motion] {
     --motion-x: 0px;
@@ -33,27 +30,20 @@
   .motion-ready[data-motion]:focus-within { transition-delay: 0ms; }
 
   .motion-visible:is(.featured-expertise-heading, .section-heading > div, .services-intro, .project-enquiry .contact-layout > div:first-child) > h2,
-  .motion-visible .featured-expertise-copy > h3,
   .deliverable-card.motion-visible h3 {
     animation: text-write .56s steps(16, end) calc(var(--reveal-delay, 0ms) + 110ms) both;
   }
-  .motion-visible .featured-expertise-copy > h3 + p,
-  .motion-visible:is(.section-heading > div, .services-intro) > p:last-child,
-  .motion-visible .featured-expertise-copy li {
+  .motion-visible:is(.section-heading > div, .services-intro) > p:last-child {
     animation: detail-enter .48s var(--motion-ease) calc(var(--reveal-delay, 0ms) + var(--text-delay, 225ms)) both;
   }
-  .motion-visible .featured-expertise-copy li:nth-child(1) { --text-delay: 315ms; }
-  .motion-visible .featured-expertise-copy li:nth-child(2) { --text-delay: 390ms; }
-  .motion-visible .featured-expertise-copy li:nth-child(3) { --text-delay: 465ms; }
   .motion-visible:focus-within :is(h2, h3, p, li) { animation: none; }
 
-  .brochure-services img, .deliverable-card img, .sample-card img, .lead-hero-services img {
+  .brochure-services img, .deliverable-card img, .sample-card img {
     transition: transform .55s var(--motion-ease);
   }
   .brochure-services li:is(:hover, :focus-within) img,
   .deliverable-card:is(:hover, :focus-within) img,
-  .sample-card:is(:hover, :focus-within) img,
-  .lead-hero-services a:is(:hover, :focus-visible) img { transform: scale(1.045); }
+  .sample-card:is(:hover, :focus-within) img { transform: scale(1.045); }
   .brochure-services > li.motion-ready[data-motion] {
     --motion-y: 20px;
     transition-duration: .58s, .46s;
@@ -76,7 +66,7 @@
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
-    .featured-expertise-grid > article, .brochure-services > li {
+    .brochure-services > li {
       background-image: linear-gradient(90deg, var(--brand), var(--brand-end));
       background-repeat: no-repeat;
       background-position: bottom left;

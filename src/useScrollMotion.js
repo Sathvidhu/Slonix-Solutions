@@ -9,7 +9,7 @@ export default function useScrollMotion(pageKey) {
     const root = document.documentElement
     const selectors = [
       '.section-heading > div', '.featured-expertise-heading', '.services-intro', '.brochure-services > li',
-      '.featured-expertise-grid > article', '.engagement-options', '.overlap-photo',
+      '.engagement-options', '.overlap-photo',
       '.overlap-panel', '.expertise-card', '.industry-layout figure', '.industry-list > a',
       '.about-visual', '.about-copy', '.advantage-grid article', '.delivery-card',
       '.process-grid article', '.global-layout > div', '.project-card', '.insights-photo',
@@ -54,7 +54,7 @@ export default function useScrollMotion(pageKey) {
           tracked.add(el)
           const siblings = [...el.parentElement.children]
           const index = siblings.indexOf(el)
-          const stagger = el.matches('.featured-expertise-grid > article, .deliverable-card, .expertise-card, .advantage-grid article, .process-grid article, .project-card, .insight-card, .capability-list > div, .industry-list > a')
+          const stagger = el.matches('.deliverable-card, .expertise-card, .advantage-grid article, .process-grid article, .project-card, .insight-card, .capability-list > div, .industry-list > a')
           const serviceRow = el.matches('.brochure-services > li')
           const delay = serviceRow ? index * 65 : stagger ? index % 3 * 85 : 0
           el.style.setProperty('--reveal-delay', `${delay}ms`)

@@ -17,11 +17,9 @@ export function formatProjectBrief(fields) {
 }
 
 export const company = {
-  email: 'slonixbim.team@gmail.com', phone: '+91 8431752365', telephone: '+918431752365',
+  email: 'slonixbim.team@gmail.com',
   address: 'BHIVE Workspace HSR 27th Main',
   mapsUrl: 'https://maps.app.goo.gl/28VR1idDHwAdj7S66',
-  heroVideo: '/videos/construction_bg.mp4',
-  heroPoster: '/images/construction-poster.jpg',
 }
 export const services = [
   { slug:'solar-pv-design', title:'Solar PV Design', sector:'Renewable energy', image:'/images/generated/solar.webp', headline:'Smarter solar design. Better project execution.', description:'Solar photovoltaic design and technical documentation for developers, installers, engineering consultants, and contractors.', topics:['Solar PV system design','Solar panel layout design','Single line diagrams (SLD)','Electrical design documentation','Solar permit drawing packages','Roof plans & site layouts'], approach:'We work with client-provided specifications, site information, design criteria, and applicable jurisdictional requirements to develop organized, review-ready solar deliverables.' },
