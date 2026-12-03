@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { company, enquiryCampaignFields, enquiryProjectFields, formatProjectBrief, services } from '../data'
+import { company, enquiryCampaignFields, formatProjectBrief, services } from '../data'
 import { Arrow } from './UI'
 
 const emailOnly = import.meta.env.MODE === 'review'
@@ -90,15 +90,20 @@ export default function ContactForm({ service }) {
         {services.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
         </select></label>
       </div>
-      <div className="form-row">
-        {enquiryProjectFields.slice(0, 2).map(([key, label, max]) => <label key={key}>{label}<input name={key} maxLength={max}/></label>)}
-      </div>
-      {enquiryProjectFields.slice(2).map(([key, label, max]) => <label key={key}>{label}<input name={key} maxLength={max}/></label>)}
+      <label>Timeline
+        <select name="timeline" defaultValue="">
+          <option value="">Select a timeline (optional)</option>
+          <option>Within two weeks</option>
+          <option>Within one month</option>
+          <option>In more than one month</option>
+          <option>Still planning</option>
+        </select>
+      </label>
       <label>Project brief <span>*</span><textarea name="message" rows={4} required minLength={10} maxLength={4000} placeholder="What drawings, models, or coordination work do you need?"/></label>
       <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-      <p className="form-use-note">{emailOnly ? 'This preview prepares your brief for email.' : 'We’ll use these details to respond to your enquiry.'} Ask us about NDA and file-sharing arrangements before sending confidential files.</p>
+      <p className="form-use-note">{emailOnly ? 'This preview prepares your brief for email.' : 'We’ll use these details to respond to your enquiry.'} Ask us about an NDA before sending confidential files. <a href="/privacy/">Enquiry privacy notice</a>.</p>
       <button className="button primary project-brief-cta enquiry-submit" type="submit">
-        {emailOnly ? 'Prepare Brief for Email' : status === 'sending' ? 'Sending…' : 'Send Project Enquiry'} <Arrow/>
+        {emailOnly ? 'Prepare Brief for Email' : status === 'sending' ? 'Sending…' : 'Send My Brief'} <Arrow/>
       </button>
     </fieldset>
     <div className="enquiry-status" role="status">

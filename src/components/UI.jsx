@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 export function Arrow() { return <span aria-hidden="true">↗</span> }
-export function Wordmark() { return <span className="brand-lockup"><img src="/images/slonix-logo.png" alt="Slonix" width="72" height="72"/><span>SLONIX<small>SOLUTIONS</small></span></span> }
-export function SectionHeading({label,title,text,children}) { return <div className="section-heading"><div>{label && <p className="eyebrow">{label}</p>}<h2>{title}</h2>{text && <p className="section-description">{text}</p>}</div>{children}</div> }
+export function Wordmark() { return <span className="brand-lockup"><img src="/images/slonix-logo.png" alt="" width="72" height="72"/><span>SLONIX <small>SOLUTIONS</small></span></span> }
+export function SectionHeading({label,title,text,children,heading: Heading = 'h2'}) { return <div className="section-heading"><div>{label && <p className="eyebrow">{label}</p>}<Heading className={Heading === 'h1' ? 'section-title' : undefined}>{title}</Heading>{text && <p className="section-description">{text}</p>}</div>{children}</div> }
 export function Modal({content,onClose}) {
  const ref=useRef(null)
  useEffect(()=>{const dialog=ref.current, previous=document.activeElement;dialog.showModal();const overflow=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=overflow;previous?.focus()}},[])
@@ -13,7 +13,7 @@ export function Modal({content,onClose}) {
      <p>{content.summary}</p>
      <ul>{content.body.map(point => <li key={point}>{point}</li>)}</ul>
      {content.source && <p><a className="insight-source" href={content.source.url} target="_blank" rel="noopener noreferrer">{content.source.label}</a></p>}
-     <a className="button primary" href={content.service ? `#project-enquiry?service=${content.service}` : '#project-enquiry'} onClick={onClose}>Discuss your project</a>
+     <a className="button primary" href={content.service ? `/?service=${content.service}#project-enquiry` : '/#project-enquiry'} onClick={onClose}>Discuss your project</a>
    </div>
  </dialog>
 }

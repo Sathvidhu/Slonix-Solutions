@@ -396,7 +396,7 @@ footer .footer-message .text-link { font-size: .9375rem !important; }
   display: flex;
   align-items: center;
   width: fit-content;
-  min-height: 36px;
+  min-height: 44px;
   font-size: .9375rem;
   overflow-wrap: anywhere;
 }
@@ -412,6 +412,7 @@ footer .footer-message .text-link { font-size: .9375rem !important; }
   font-size: .875rem;
   color: #b8c7da;
 }
+.site-footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
 .office-location { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
 .office-location svg { flex: 0 0 auto; color: var(--brand-dark); }
 .site-footer .office-location svg { color: #ffac82; }
@@ -431,3 +432,10 @@ footer .footer-message .text-link { font-size: .9375rem !important; }
 @media (max-width: 760px) {
   .project-fit dl { grid-template-columns: 1fr; }
 }
+
+.form-use-note a, .privacy-copy p a { text-decoration: underline; text-underline-offset: .15em; }
+.privacy-copy { max-width: 740px; }
+.privacy-copy h1 { margin-bottom: 24px; font-size: clamp(32px, 5vw, 54px); }
+.privacy-copy p { margin-bottom: 16px; }
+
+.service-hero .container > .professional-note { color: var(--ink); background: var(--paper); }

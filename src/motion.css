@@ -12,24 +12,20 @@
   .lead-hero-services > a { animation-delay: 700ms; }
   .lead-hero-services > a + a { animation-delay: 860ms; }
   .lead-hero-copy > :focus-within, .lead-hero-services > a:focus-visible { animation: none; }
-  .page-view { animation: page-enter .65s ease-out; }
 
   .motion-ready[data-motion] {
     --motion-x: 0px;
     --motion-y: 56px;
-    opacity: .08;
     transform: translate3d(var(--motion-x), var(--motion-y), 0);
-    transition: transform 1.1s var(--motion-ease) var(--reveal-delay, 0ms),
-      opacity .9s ease-out var(--reveal-delay, 0ms);
+    transition: transform 1.1s var(--motion-ease) var(--reveal-delay, 0ms);
   }
   .motion-ready[data-motion='side'] { --motion-x: -28px; --motion-y: 18px; }
   .motion-ready[data-motion='image'] {
     clip-path: inset(30% 0 0);
-    transition: transform 1.25s var(--motion-ease), opacity .9s ease-out,
+    transition: transform 1.25s var(--motion-ease),
       clip-path 1.25s var(--motion-ease);
   }
   .motion-ready[data-motion].motion-visible, .motion-ready[data-motion]:focus-within {
-    opacity: 1;
     transform: none;
     clip-path: none;
   }
@@ -96,23 +92,18 @@
 }
 
 @keyframes motion-enter {
-  from { opacity: 0; transform: translateY(32px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes page-enter {
-  from { opacity: .62; }
-  to { opacity: 1; }
+  from { transform: translateY(32px); }
+  to { transform: none; }
 }
 
 @keyframes detail-enter {
-  from { opacity: .4; transform: translateY(-5px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(-5px); }
+  to { transform: none; }
 }
 
 @keyframes title-enter {
-  from { opacity: .12; transform: translateY(38px); clip-path: inset(0 0 80%); }
-  to { opacity: 1; transform: none; clip-path: inset(0 0 -10%); }
+  from { transform: translateY(38px); clip-path: inset(0 0 80%); }
+  to { transform: none; clip-path: inset(0 0 -10%); }
 }
 
 @keyframes text-write {

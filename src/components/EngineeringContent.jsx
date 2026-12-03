@@ -34,8 +34,9 @@ export function QualityApproach() {
 }
 
 export function Portfolio({limit}) {
+  const DeliverablesHeading = limit ? 'h4' : 'h3'
   return <section id={limit ? 'home-work' : 'portfolio'} className="section portfolio-section brochure-section"><div className="container">
-    <SectionHeading title={limit ? 'Sample deliverables' : 'Engineering work samples'} text={limit ? 'Illustrative examples of how a drawing package or coordination issue can be documented.' : 'Illustrative briefs with example deliverables and AI-generated service imagery.'}/>
+    <SectionHeading heading={limit ? 'h2' : 'h1'} title={limit ? 'Sample deliverables' : 'Engineering work samples'} text={limit ? 'Illustrative examples of how a drawing package or coordination issue can be documented.' : 'Illustrative briefs with example deliverables and AI-generated service imagery.'}/>
     <div className={limit ? 'deliverables-grid' : 'project-grid capability-projects'}>{(limit ? services.slice(0,limit) : services).map(s=>{const detail=serviceDetails[s.slug];return <article id={`sample-${s.slug}`} className={limit ? 'deliverable-card' : 'project-card sample-card'} key={s.slug}>
       {limit ? <><div className="deliverable-image">
         <img src={s.image} alt="" width="1536" height="1024" loading="lazy"/>
@@ -46,16 +47,16 @@ export function Portfolio({limit}) {
           <h4>{samplePreviews[s.slug][0]}</h4>
           <dl>{samplePreviews[s.slug].slice(1).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         </div>
-      </div></> : <a href={`#service/${s.slug}`} className="project-open"><div className="project-photo"><img src={s.image} alt={`AI-generated ${s.title} illustration`} width="1536" height="1024" loading="lazy"/><span>ILLUSTRATIVE SCOPE</span></div><span className="project-meta">{s.title}<span>{s.sector}</span></span><h3>{detail.sample}<Arrow/></h3></a>}
+      </div></> : <a href={`/services/${s.slug}/`} className="project-open"><div className="project-photo"><img src={s.image} alt={`AI-generated ${s.title} illustration`} width="1536" height="1024" loading="lazy"/><span>ILLUSTRATIVE SCOPE</span></div><span className="project-meta">{s.title}<span>{s.sector}</span></span><h2>{detail.sample}<Arrow/></h2></a>}
       {projectSheets[s.slug] && <div className="sample-sheet-link"><a className="text-link" href={projectSheets[s.slug]} aria-label={`Open demonstration sheet for ${detail.sample}`}>Open Demonstration Sheet <Arrow/></a></div>}
-      <details className="sample-details"><summary>Explore the sample brief <span aria-hidden="true">+</span></summary><div><p>{detail.sampleScope}</p><h4>Example deliverables</h4><ul>{detail.deliverables.map(d=><li key={d}>{d}</li>)}</ul><a className="text-link" href={`#project-enquiry?service=${s.slug}`}>Enquire about similar work</a></div></details>
+      <details className="sample-details"><summary>Explore the sample brief <span aria-hidden="true">+</span></summary><div><p>{detail.sampleScope}</p><DeliverablesHeading>Example deliverables</DeliverablesHeading><ul>{detail.deliverables.map(d=><li key={d}>{d}</li>)}</ul><a className="text-link" href={`/?service=${s.slug}#project-enquiry`}>Enquire about similar work</a></div></details>
     </article>})}</div>
-    {limit && <a className="text-link brochure-all-samples section-action" href="#portfolio">View All Work Samples <Arrow/></a>}
+    {limit && <a className="text-link brochure-all-samples section-action" href="/work/">View All Work Samples <Arrow/></a>}
   </div></section>
 }
 
 export function InternationalFaqs() {
-  return <section className="section faq-section" id="faqs"><div className="container faq-layout"><div><p className="eyebrow">WORKING TOGETHER, ACROSS BORDERS</p><h2>A clear start.<br/>A confident next step.</h2><p>Practical answers for engineering teams considering offshore support.</p><a className="text-link" href="#project-enquiry">Discuss your requirements <Arrow/></a></div><div className="faq-list">{internationalFaqs.map(([q,a])=><details className="faq-item client-faq" key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></div></section>
+  return <section className="section faq-section" id="faqs"><div className="container faq-layout"><div><p className="eyebrow">WORKING TOGETHER, ACROSS BORDERS</p><h2>A clear start.<br/>A confident next step.</h2><p>Practical answers for engineering teams considering offshore support.</p><a className="text-link" href="/#project-enquiry">Discuss your requirements <Arrow/></a></div><div className="faq-list">{internationalFaqs.map(([q,a])=><details className="faq-item client-faq" key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></div></section>
 }
 
 export function ServiceScope({service, contact}) {

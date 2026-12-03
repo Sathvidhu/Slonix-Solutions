@@ -30,19 +30,19 @@ export default function HomeHero() {
     <div className="container lead-hero-layout">
       <div className="lead-hero-copy">
         <p className="eyebrow">Engineering design services</p>
-        <h1 id="home-title">Solar PV design and <span>BIM coordination</span></h1>
-        <p>Drawing packages for solar installers and EPCs. Building models and clash review for design and construction teams.</p>
+        <h1 id="home-title">Solar PV drawings and <span>BIM coordination</span></h1>
+        <p>From Bengaluru, we prepare permit drawing packages for solar installers and EPCs and help design and construction teams identify clashes in building models.</p>
         <div className="button-row">
           <a className="button primary project-brief-cta" href="#project-enquiry">Send a Project Brief <Arrow/></a>
           <a className="button secondary" href="#home-work">View Sample Deliverables</a>
         </div>
       </div>
       <nav className="lead-hero-services" aria-label="Specialist services">
-        <a href="#service/solar-pv-design">
+        <a href="/services/solar-pv-design/">
           <img src="/images/generated/solar.webp" alt="" width="80" height="48"/>
           <strong>Solar PV Design</strong>
         </a>
-        <a href="#service/bim-vdc">
+        <a href="/services/bim-vdc/">
           <img src="/images/generated/bim.webp" alt="" width="80" height="48"/>
           <strong>BIM &amp; VDC</strong>
         </a>
