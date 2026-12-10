@@ -40,7 +40,7 @@ export default function SiteFooter() {
         <OfficeLocation/>
         <p>Bengaluru, India</p>
         <a href={`mailto:${company.email}`}>{company.email}</a>
-        <a className="site-footer-action" href="/#project-enquiry">Discuss Your Project <Arrow/></a>
+        <a className="button site-footer-action" href="/#project-enquiry">Discuss Your Project <Arrow/></a>
       </div>
     </div>
     <div className="container site-footer-bottom">
