@@ -355,7 +355,7 @@ dialog.insight-dialog { border-radius: var(--studio-radius); box-shadow: 0 30px 
 .service-hero .container > .professional-note { max-width: 60ch; border-radius: 0 12px 12px 0; }
 .related-services > a { border-radius: 12px; }
 .privacy-copy { padding: clamp(22px, 4vw, 46px); background: var(--studio-glass); border: 1px solid var(--line); border-radius: var(--studio-radius); }
-.site-footer { background: var(--brand); color: var(--brand-panel-ink); margin-top: var(--section-gap); }
+.site-footer { background: var(--brand); color: var(--white); margin-top: var(--section-gap); }
 .site-footer .brand-lockup { color: inherit; }
 .site-footer .site-footer-action {
   gap: 14px;
@@ -385,14 +385,19 @@ dialog.insight-dialog { border-radius: var(--studio-radius); box-shadow: 0 30px 
   border: 1px solid var(--line);
 }
 
-.studio-hero, .featured-expertise, #home-work, .services-directory, .work-library,
-.project-fit, .insights-section, .about-section, .project-enquiry {
-  color: var(--brand-panel-ink);
-}
+.studio-hero, .featured-expertise, .services-directory, .work-library,
+.project-fit, .insights-section, .about-section,
 .studio-hero :is(.studio-kicker, .studio-hero-description, .studio-text-link),
-#home-work .section-description, .work-library > .container > .section-heading p,
+.work-library > .container > .section-heading p,
 .project-fit :is(.project-fit-heading p, .project-fit-review p),
 .services-intro > p, .services-intro .services-statement,
+:is(.work-library, .project-fit, .insights-section) .section-heading .eyebrow,
+.about-copy > :is(.eyebrow, p), .about-copy .text-link,
+.site-footer :is(h2, p, .office-location svg, .site-footer-bottom) {
+  color: var(--white);
+}
+#home-work, .project-enquiry,
+#home-work :is(.section-description, .section-heading .eyebrow),
 .project-enquiry .contact-layout > div:first-child > p,
 .project-enquiry .enquiry-next-steps li,
 .project-enquiry :is(.contact-links a, .office-location, .office-location svg) {
@@ -410,8 +415,8 @@ dialog.insight-dialog { border-radius: var(--studio-radius); box-shadow: 0 30px 
 }
 .project-enquiry .enquiry-next-steps { border-color: #18111759; }
 
-:is(#home-work, .work-library, .project-fit, .insights-section) .section-heading .eyebrow,
-.about-copy > .eyebrow, .about-copy > p:not(.eyebrow) {
+.brochure-services, .work-library .work-card, .project-fit dl > div,
+.insights-section .insight-tile {
   color: var(--brand-panel-ink);
 }
 .studio-showcase, .brochure-services,
@@ -427,7 +432,6 @@ dialog.insight-dialog { border-radius: var(--studio-radius); box-shadow: 0 30px 
   color: var(--white);
 }
 .studio-showcase-controls button:focus-visible { outline-color: var(--brand-panel-ink); }
-.site-footer :is(h2, p, .office-location svg, .site-footer-bottom) { color: var(--brand-panel-ink); }
 
 @media (prefers-reduced-motion: no-preference) {
   .studio-hero-copy { animation: studio-arrive .88s var(--motion-ease) both; }
