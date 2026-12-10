@@ -29,20 +29,9 @@ dialog { border:1px solid var(--line); background:var(--paper); color:var(--ink)
 /* Scroll motion: true before/after states on individual elements, on every breakpoint. */
 .site-header::after { content:''; position:absolute; bottom:-1px; left:0; width:100%; height:3px; background:linear-gradient(90deg,var(--brand-dark),var(--brand-end)); transform:scaleX(var(--scroll-progress,0)); transform-origin:left; pointer-events:none; }
 @media(prefers-reduced-motion:no-preference) {
-  .motion-ready { opacity:0; transform:translate3d(0,64px,0); transition:opacity .85s ease var(--reveal-delay,0ms),transform 1s cubic-bezier(.22,1,.36,1) var(--reveal-delay,0ms); }
-  .motion-ready[data-motion="side"] { transform:translate3d(-52px,24px,0); }
-  .motion-ready[data-motion="image"] { transform:translate3d(0,40px,0) scale(.96); clip-path:inset(0 0 16% 0); transition:opacity .9s ease,transform 1.15s cubic-bezier(.22,1,.36,1),clip-path 1.15s cubic-bezier(.22,1,.36,1); }
-  .motion-ready.motion-visible { opacity:1; transform:translate3d(0,0,0) scale(1); clip-path:inset(0); }
-  .motion-ready:focus-within { opacity:1; transform:none; clip-path:none; transition-delay:0ms; }
   .process-grid article::after { content:''; display:block; width:44px; height:2px; margin-top:22px; background:var(--brand); transform:scaleX(0); transform-origin:left; transition:transform .9s .25s; }
   .process-grid article.motion-visible::after { transform:scaleX(1); }
 }
-@media(max-width:600px) and (prefers-reduced-motion:no-preference) {
-  .motion-ready { transform:translate3d(0,42px,0); }
-  .motion-ready[data-motion="side"] { transform:translate3d(-20px,24px,0); }
-  .motion-ready.motion-visible { transform:translate3d(0,0,0) scale(1); }
-}
-@media(prefers-reduced-motion:reduce) { .motion-ready { opacity:1; transform:none; clip-path:none; } }
 /* Each discipline has its own generated visual; keep copy readable over imagery. */
 .service-hero-image{position:absolute;right:0;top:0;width:58%;height:100%;object-fit:cover;object-position:center}
 .service-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--charcoal) 25%,#191b20ed 43%,#191b2099 65%,#191b2033)}

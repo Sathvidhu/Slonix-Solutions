@@ -39,36 +39,19 @@ function Header({ page, target }) {
 }
 
 function About(){return <section id="about" className="section about-section" data-reveal><div className="container about-layout"><figure className="about-visual"><img src="/images/generated/collaboration.webp" alt="AI-generated illustration of engineers reviewing a building model; not Slonix staff" loading="lazy"/><figcaption>Collaboration at the heart of every deliverable · Illustrative image</figcaption></figure><div className="about-copy"><p className="eyebrow">THE FIRM / BENGALURU, INDIA</p><h1 className="section-title">Engineering expertise.<br/>Built on <em>collaboration.</em></h1><p>SLONIX SOLUTIONS is an engineering services company providing specialized design, drafting, modeling, and technical documentation support to businesses across global markets.</p><p>Our services are designed for engineering firms, architects, contractors, and infrastructure developers. Our mission is simple: dependable engineering support that helps you achieve your project objectives.</p><div className="intro-topics"><span>Quality</span><span>Integrity</span><span>Collaboration</span><span>Commitment</span></div><a className="text-link" href="#why-slonix">Discover the Slonix approach <Arrow/></a></div></div></section>}
-function ServiceGrid() {
-  return <section className="section services-directory" id="services" aria-labelledby="services-title">
-    <div className="container services-directory-layout">
-      <div className="services-intro">
-        <h2 id="services-title">Engineering<br className="services-title-break"/> services</h2>
-        <p>Design and documentation for energy and building projects.</p>
-        <p className="services-statement">From rooftop solar layouts to coordinated building models, we turn complex project requirements into drawings your team can build from.</p>
-      </div>
-      <ul className="brochure-services">
-        {services.map(service => <li key={service.slug}>
-          <a href={`/services/${service.slug}/`} onPointerMove={event => {
-            if (event.pointerType !== 'mouse' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
-            const row = event.currentTarget
-            const { left, width } = row.getBoundingClientRect()
-            row.style.setProperty('--service-pointer', `${(event.clientX - left) / width * 100}%`)
-          }}>
-            <img src={service.image} alt="" width="72" height="48" loading="lazy"/>
-            <span>{service.title}</span>
-            <Arrow/>
-          </a>
-        </li>)}
-      </ul>
-    </div>
-  </section>
-}
-
 function FeaturedExpertise() {
   const [selectedSlug, setSelectedSlug] = useState(services[0].slug)
+  const hoverTimer = useRef(null)
 
-  return <section className="section featured-expertise" id="expertise" aria-labelledby="expertise-title">
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
+
+  const selectService = slug => {
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current = null
+    setSelectedSlug(slug)
+  }
+
+  return <section className="section featured-expertise" id="services" aria-labelledby="expertise-title">
     <div className="container">
       <div className="featured-expertise-heading">
         <h2 id="expertise-title">Where we can help</h2>
@@ -77,21 +60,39 @@ function FeaturedExpertise() {
         {services.map(service => {
           const active = selectedSlug === service.slug
           const detail = serviceDetails[service.slug]
-          const panelId = `expertise-${service.slug}`
           return <article className="service-preview-card" key={service.slug} data-active={active}
-            onPointerEnter={event => { if (event.pointerType === 'mouse') setSelectedSlug(service.slug) }}>
+            onPointerMove={event => {
+              if (event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 1051px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
+              if (!active) {
+                if (hoverTimer.current === null) {
+                  hoverTimer.current = window.setTimeout(() => selectService(service.slug), 220)
+                }
+                return
+              }
+              const card = event.currentTarget
+              const { left, top, width, height } = card.getBoundingClientRect()
+              card.style.setProperty('--preview-x', `${((event.clientX - left) / width - .5) * 6}px`)
+              card.style.setProperty('--preview-y', `${((event.clientY - top) / height - .5) * 4}px`)
+            }}
+            onPointerLeave={event => {
+              window.clearTimeout(hoverTimer.current)
+              hoverTimer.current = null
+              event.currentTarget.style.removeProperty('--preview-x')
+              event.currentTarget.style.removeProperty('--preview-y')
+            }}>
             <img className="service-preview-image" src={service.image} alt="" width="1536" height="1024" loading="lazy"/>
-            <button className="service-preview-trigger" type="button" aria-label={service.title}
-              aria-expanded={active} aria-controls={panelId} onFocus={event => {
-                if (event.target.matches(':focus-visible')) setSelectedSlug(service.slug)
-              }} onClick={() => setSelectedSlug(service.slug)}>
+            <a className="service-preview-trigger" href={`/services/${service.slug}/`} aria-label={`View details for ${service.title}`}
+              onFocus={event => {
+                if (event.target.matches(':focus-visible') && window.matchMedia('(min-width: 1051px)').matches) selectService(service.slug)
+              }}>
               <span aria-hidden="true">{service.title}</span>
-            </button>
-            <div className="service-preview-copy" id={panelId} hidden={!active}>
+            </a>
+            <div className="service-preview-copy" hidden={!active}>
               <p className="eyebrow">{service.sector}</p>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
               <ul>{detail.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+              <span className="service-preview-details" aria-hidden="true">View service details <Arrow/></span>
             </div>
           </article>
         })}
@@ -132,7 +133,6 @@ function Home({ enquiryService }) {
     <Portfolio home/>
     <FeaturedExpertise/>
     <ProjectEnquiry service={enquiryService}/>
-    <ServiceGrid/>
   </>
 }
 
@@ -174,7 +174,7 @@ function App(){
   const [hash, setHash] = useState(window.location.hash)
   const [modal, setModal] = useState(null)
   const [fragment, query] = hash.slice(1).split('?')
-  const target = (fragment === 'contact' ? 'project-enquiry' : fragment === 'top' ? '' : fragment) || routeTarget(window.location.pathname)
+  const target = (fragment === 'expertise' ? 'services' : fragment === 'contact' ? 'project-enquiry' : fragment === 'top' ? '' : fragment) || routeTarget(window.location.pathname)
   const service = services.find(item => target === `service/${item.slug}`)
   const page = service ? 'service' : companySections.has(target) ? 'about' : target === 'portfolio' || target.startsWith('sample-') ? 'portfolio' : ['insights', 'privacy'].includes(target) ? target : 'home'
   const view = service?.slug ?? page
