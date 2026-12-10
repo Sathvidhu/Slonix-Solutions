@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { company, services, industries, advantages, process, articles } from './data'
 import { Arrow, Wordmark, SectionHeading, Modal } from './components/UI'
 import ContactForm from './components/ContactForm'
@@ -16,6 +16,18 @@ import { QualityApproach, Portfolio, InternationalFaqs, ServiceScope, ProjectFit
 function Header({ page, target }) {
   const [open, setOpen] = useState(false)
   const menu = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    const start = window.scrollY
+    const closeOnScroll = () => {
+      if (Math.abs(window.scrollY - start) < 8) return
+      if (document.activeElement?.closest('#main-navigation')) menu.current?.focus({ preventScroll: true })
+      setOpen(false)
+    }
+    window.addEventListener('scroll', closeOnScroll, { passive: true })
+    return () => window.removeEventListener('scroll', closeOnScroll)
+  }, [open])
 
   return <header className="site-header" onKeyDown={event => {
     if (event.key === 'Escape' && open) {
@@ -41,9 +53,50 @@ function Header({ page, target }) {
 function About(){return <section id="about" className="section about-section" data-reveal><div className="container about-layout"><figure className="about-visual"><img src="/images/generated/collaboration.webp" alt="AI-generated illustration of engineers reviewing a building model; not Slonix staff" loading="lazy"/><figcaption>Collaboration at the heart of every deliverable · Illustrative image</figcaption></figure><div className="about-copy"><p className="eyebrow">THE FIRM / BENGALURU, INDIA</p><h1 className="section-title">Engineering expertise.<br/>Built on <em>collaboration.</em></h1><p>SLONIX SOLUTIONS is an engineering services company providing specialized design, drafting, modeling, and technical documentation support to businesses across global markets.</p><p>Our services are designed for engineering firms, architects, contractors, and infrastructure developers. Our mission is simple: dependable engineering support that helps you achieve your project objectives.</p><div className="intro-topics"><span>Quality</span><span>Integrity</span><span>Collaboration</span><span>Commitment</span></div><a className="text-link" href="#why-slonix">Discover the Slonix approach <Arrow/></a></div></div></section>}
 function FeaturedExpertise() {
   const [selectedSlug, setSelectedSlug] = useState(services[0].slug)
+  const [mobileSlug, setMobileSlug] = useState(services[0].slug)
+  const previewList = useRef(null)
   const hoverTimer = useRef(null)
+  const mobileAnchor = useRef(null)
+  const lastScroll = useRef(0)
 
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
+
+  useLayoutEffect(() => {
+    const anchor = mobileAnchor.current
+    if (!anchor) return
+    mobileAnchor.current = null
+    const shift = anchor.card.getBoundingClientRect().top - anchor.top
+    if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' })
+    lastScroll.current = window.scrollY
+  }, [mobileSlug])
+
+  useEffect(() => {
+    const touch = window.matchMedia('(hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)')
+    lastScroll.current = window.scrollY
+    let frame = 0
+    const onScroll = () => {
+      const scroll = window.scrollY
+      const moved = Math.abs(scroll - lastScroll.current) >= 1
+      lastScroll.current = scroll
+      if (!touch.matches || !moved || frame || mobileAnchor.current) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const triggerLine = window.innerHeight * .58
+        const card = [...previewList.current.querySelectorAll('[data-service]')].find(element => {
+          const { top, bottom } = element.getBoundingClientRect()
+          return top <= triggerLine && bottom > triggerLine
+        })
+        if (!card || card.dataset.mobileActive === 'true') return
+        mobileAnchor.current = { card, top: card.getBoundingClientRect().top }
+        setMobileSlug(card.dataset.service)
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
 
   const selectService = slug => {
     window.clearTimeout(hoverTimer.current)
@@ -56,11 +109,15 @@ function FeaturedExpertise() {
       <div className="featured-expertise-heading">
         <h2 id="expertise-title">Where we can help</h2>
       </div>
-      <div className="service-preview-layout">
+      <div className="service-preview-layout" ref={previewList}>
         {services.map(service => {
           const active = selectedSlug === service.slug
+          const expanded = mobileSlug === service.slug
           const detail = serviceDetails[service.slug]
+          const serviceUrl = `/services/${service.slug}/`
+          const previewId = `service-preview-${service.slug}`
           return <article className="service-preview-card" key={service.slug} data-active={active}
+            data-service={service.slug} data-mobile-active={expanded}
             onPointerMove={event => {
               if (event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 1051px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
               if (!active) {
@@ -81,18 +138,27 @@ function FeaturedExpertise() {
               event.currentTarget.style.removeProperty('--preview-y')
             }}>
             <img className="service-preview-image" src={service.image} alt="" width="1536" height="1024" loading="lazy"/>
-            <a className="service-preview-trigger" href={`/services/${service.slug}/`} aria-label={`View details for ${service.title}`}
+            <a className="service-preview-trigger" href={serviceUrl} aria-label={`View details for ${service.title}`}
               onFocus={event => {
                 if (event.target.matches(':focus-visible') && window.matchMedia('(min-width: 1051px)').matches) selectService(service.slug)
               }}>
               <span aria-hidden="true">{service.title}</span>
             </a>
-            <div className="service-preview-copy" hidden={!active}>
+            <button className="service-preview-toggle" type="button" aria-expanded={expanded}
+              aria-controls={previewId} onClick={event => {
+                const card = event.currentTarget.closest('[data-service]')
+                mobileAnchor.current = { card, top: card.getBoundingClientRect().top }
+                setMobileSlug(expanded ? null : service.slug)
+              }}>
+              {service.title}<span aria-hidden="true">{expanded ? '−' : '+'}</span>
+            </button>
+            <div className="service-preview-copy" id={previewId}>
               <p className="eyebrow">{service.sector}</p>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
               <ul>{detail.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
               <span className="service-preview-details" aria-hidden="true">View service details <Arrow/></span>
+              <a className="service-preview-details service-preview-mobile-link" href={serviceUrl}>View service details <Arrow/></a>
             </div>
           </article>
         })}
@@ -193,7 +259,7 @@ function App(){
 
   useEffect(() => {
     const title = service?.title ?? {about:'About', portfolio:'Work samples', insights:'Insights', privacy:'Enquiry privacy notice', 'project-enquiry':'Discuss a project', services:'Engineering services'}[target.startsWith('sample-') ? 'portfolio' : target]
-    document.title = title ? `${title} | Slonix Solutions` : 'Solar PV Design and BIM Services | Slonix Solutions'
+    document.title = title ? `Slonix Solutions | ${title}` : 'Slonix Solutions | Solar PV Design and BIM Services'
     const frame = requestAnimationFrame(() => {
       const changedView = previousView.current !== view
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

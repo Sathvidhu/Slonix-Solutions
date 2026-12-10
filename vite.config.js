@@ -7,7 +7,7 @@ function seoPages() {
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
   function metadata(html, route) {
     const url = new URL(route.path, siteOrigin).href
-    const title = escape(`${route.title} | Slonix Solutions`)
+    const title = escape(`Slonix Solutions | ${route.title}`)
     const description = escape(route.description)
     const image = new URL(route.image ?? '/images/generated/studio.webp', siteOrigin).href
     return html.replace('<!-- route-metadata -->', `<title>${title}</title>
