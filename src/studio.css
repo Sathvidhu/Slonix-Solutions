@@ -344,7 +344,14 @@ p, li { line-height: 1.65; }
 }
 .enquiry-meeting { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .enquiry-meeting legend { padding: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
-.meeting-fields { margin-bottom: 20px; }
+.meeting-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 20px; }
+.contact-form .meeting-fields label { margin-bottom: 0; }
+.meeting-fields select:disabled { opacity: .65; }
+.meeting-india { margin: -.65rem 0 1rem; color: var(--muted); font-size: .85rem; }
+.meeting-india strong { color: var(--ink); }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .meeting-fields select::picker(select) { max-height: min(18rem, 45dvh); overflow: auto; }
+}
 .meeting-label { display: block; font-size: .875rem; font-weight: 600; }
 .meeting-label > span { color: var(--brand-dark); }
 .meeting-trigger {
@@ -367,7 +374,7 @@ p, li { line-height: 1.65; }
 .meeting-dialog-heading { padding-bottom: .65rem; border-bottom: 1px solid #e5d0c4; }
 .meeting-dialog-heading h3 { font-size: 1.25rem; margin: 0; }
 .meeting-month { margin: .65rem 0 .35rem; }
-.meeting-icon-button, .meeting-calendar button, .meeting-period button {
+.meeting-icon-button, .meeting-calendar button {
   border: 0; border-radius: 9px; background: transparent; color: inherit; cursor: pointer;
 }
 .meeting-icon-button { width: 44px; height: 44px; font-size: 1.5rem; }
@@ -375,39 +382,34 @@ p, li { line-height: 1.65; }
 .meeting-calendar span { padding-block: .5rem; color: var(--muted); font-size: .75rem; }
 .meeting-calendar button { min-height: 44px; font-variant-numeric: tabular-nums; }
 .meeting-calendar button[aria-current="date"] { box-shadow: inset 0 0 0 1px #e5d0c4; }
-.meeting-icon-button:hover:enabled, .meeting-calendar button:hover:enabled, .meeting-period button:hover { background: #faeee8; color: var(--brand-dark); }
+.meeting-icon-button:hover:enabled, .meeting-calendar button:hover:enabled { background: #faeee8; color: var(--brand-dark); }
 .meeting-calendar button:disabled, .meeting-icon-button:disabled { opacity: .4; cursor: default; }
-.meeting-calendar button[aria-pressed="true"], .meeting-period button[aria-pressed="true"], .meeting-save { background: var(--brand-dark); color: #fff; }
-.meeting-time-note { margin-block: .9rem; color: var(--muted); font-size: .875rem; }
-.meeting-clock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.contact-form .meeting-clock label { margin: 0; }
-.meeting-period { grid-column: 1 / -1; display: flex; gap: .35rem; padding: .25rem; border: 1px solid #e5d0c4; border-radius: 12px; }
-.meeting-period button { flex: 1; min-height: 44px; font-weight: 700; }
-.meeting-save { width: 100%; min-height: 44px; margin-top: 1rem; border: 0; border-radius: 11px; font-weight: 700; cursor: pointer; }
+.meeting-calendar button[aria-pressed="true"] { background: var(--brand-dark); color: #fff; }
 .enquiry-toast {
   position: fixed; z-index: 1000; top: max(1rem, env(safe-area-inset-top)); right: 1rem;
   display: flex; align-items: center; gap: .85rem; width: min(28rem, calc(100% - 2rem));
-  padding: .9rem 1rem; border: 1px solid #ffffff55; border-radius: 18px;
-  background: #0a633b; color: #fff;
-  box-shadow: 0 12px 32px #103c2a38, inset 0 1px 0 #ffffff40;
+  padding: .9rem 1rem; border: 1px solid #f6fff5c9; border-radius: 18px;
+  background: #e8f9ef; color: #124e36;
+  box-shadow: 0 14px 36px #194d3833, 0 0 0 1px #5ab79046, inset 0 1px 0 #ffffffc4;
 }
 @supports (backdrop-filter: blur(1px)) {
   .enquiry-toast {
-    background: linear-gradient(135deg, #086b3edb, #034e31e8);
+    background: linear-gradient(135deg, #f3fff5b3, #8fe5b980);
     backdrop-filter: blur(18px) saturate(145%);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .enquiry-toast { background: #0a633b; backdrop-filter: none; }
+  .enquiry-toast { background: #e8f9ef; backdrop-filter: none; }
 }
-.enquiry-toast-check { display: grid; place-items: center; flex: 0 0 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; background: #ffffff1a; }
+.enquiry-toast-check { display: grid; place-items: center; flex: 0 0 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; background: #ffffff61; }
 .enquiry-toast strong { display: block; font-size: 1.05rem; }
-.enquiry-status .enquiry-toast p { margin: 0; color: inherit; }
+.enquiry-toast p { margin: 0; color: inherit; }
 .enquiry-toast button { margin-inline-start: auto; flex: 0 0 44px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; color: inherit; background: transparent; font-size: 1.4rem; cursor: pointer; }
 .enquiry-toast button:hover { background: #ffffff26; }
-.project-enquiry .enquiry-toast button:focus-visible { outline-color: currentColor; outline-offset: 2px; }
+.enquiry-toast button:focus-visible { outline-color: currentColor; outline-offset: 2px; }
 @media (max-width: 800px) {
   .project-enquiry .meeting-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .project-enquiry .meeting-fields > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 380px) {
   .project-enquiry .meeting-fields { grid-template-columns: 1fr; }

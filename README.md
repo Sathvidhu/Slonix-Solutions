@@ -47,7 +47,7 @@ The homepage showcases the solar PV and BIM illustration and sample links. Visit
 
 Create a Free Web3Forms form for your test inbox and verify your email. In Vercel, set `WEB3FORMS_ACCESS_KEY` for **Preview** and build a new preview. The browser submits directly to Web3Forms using its public form access key. The form's configuration controls the recipient. Only the Web3Forms form access key should go in this variable.
 
-For live local testing, set the same variable in the ignored `.env.local` file and restart `npm run dev`. Open `/#project-enquiry`, submit a synthetic brief, check the inbox for **New Enquiry**, and verify that Reply addresses the visitor. Repeat on Preview. Check the email draft and copy options by simulating an unavailable provider. The form uses local time for each visitor and includes the UTC offset in the meeting request. Slonix confirms the meeting by email.
+For live local testing, set the same variable in the ignored `.env.local` file and restart `npm run dev`. Open `/#project-enquiry`, submit a synthetic brief, check the inbox for **New Enquiry**, and verify that Reply addresses the visitor. Repeat on Preview. Check the email draft and copy options by simulating an unavailable provider. Visitors select a date, time zone and one-hour slot. The form shows the India time equivalent and includes both time zones and UTC offsets in the enquiry. Slonix confirms the meeting by email.
 
 For a static client review, use `npm run build -- --mode review` to show the email-draft form.
 
