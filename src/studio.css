@@ -322,6 +322,33 @@ p, li { line-height: 1.65; }
 .project-enquiry .contact-form :focus-visible { outline-color: var(--focus); }
 .contact-form label { font-size: .875rem; }
 .contact-form :is(input, select, textarea) { font-size: 1rem; color: var(--ink); border-radius: 11px; border-color: #e5d0c4; }
+.contact-form .enquiry-service {
+  appearance: none;
+  padding-inline-end: 2.5rem;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23874738' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right .9rem center / 1rem no-repeat;
+  text-overflow: ellipsis;
+}
+.contact-form .enquiry-service:invalid { color: var(--muted); }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .contact-form .enquiry-service, .contact-form .enquiry-service::picker(select) { appearance: base-select; }
+  .contact-form .enquiry-service { background-image: none; padding-inline-end: .9rem; }
+  .contact-form .enquiry-service::picker(select) {
+    padding: .35rem;
+    margin-block-start: .4rem;
+    border: 1px solid #e5d0c4;
+    border-radius: 11px;
+    background: var(--paper);
+    box-shadow: 0 12px 28px #3b201519;
+  }
+  .contact-form .enquiry-service option { padding: .65rem .75rem; border-radius: 7px; color: var(--ink); }
+  .contact-form .enquiry-service option:disabled { display: none; }
+  .contact-form .enquiry-service option:is(:hover, :focus-visible, :checked) { background: #faeee8; }
+  .contact-form .enquiry-service::picker-icon { color: var(--brand-dark); }
+}
+.enquiry-meeting { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.enquiry-meeting legend { padding: 0; font-size: .875rem; font-weight: 600; }
+.enquiry-meeting > p { margin-block: .2rem .6rem; color: var(--muted); font-size: .8125rem; }
+.enquiry-meeting input { min-width: 0; }
 .contact-form .enquiry-submit > span { color: var(--brand-dark); }
 .services-directory { background: radial-gradient(ellipse at 0% 50%, #faebe3, transparent 60%); }
 .brochure-services {

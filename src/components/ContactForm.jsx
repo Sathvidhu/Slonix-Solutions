@@ -3,11 +3,21 @@ import { company, enquiryCampaignFields, formatProjectBrief, services } from '..
 import { Arrow } from './UI'
 
 const emailOnly = import.meta.env.MODE === 'review'
+const accessKey = import.meta.env.WEB3FORMS_ACCESS_KEY
+const subject = 'New Enquiry'
+const meetingZone = 'India Standard Time (UTC+05:30)'
+const istCalendar = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' })
+
+function earliestMeetingDate() {
+  const parts = Object.fromEntries(istCalendar.formatToParts().map(({ type, value }) => [type, value]))
+  return `${parts.year}-${parts.month}-${parts.day}`
+}
 
 function enquiryDraft(fields) {
-  const service = services.find(item => item.slug === fields.service)?.title
-  const subject = `Slonix project enquiry | ${service ?? 'General enquiry'}`
-  const body = formatProjectBrief(fields)
+  const body = formatProjectBrief({
+    ...fields,
+    message: `Service: ${fields.service}\nRequested meeting: ${fields.meeting} (${meetingZone})\n\n${fields.message}`,
+  })
   return {
     url: `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`,
     text: `Subject: ${subject}\n\n${body}`,
@@ -19,7 +29,6 @@ export default function ContactForm({ service }) {
   const [emailDraft, setEmailDraft] = useState(null)
   const [copyStatus, setCopyStatus] = useState('')
   const pending = useRef(false)
-  const attempt = useRef(null)
 
   async function copyBrief() {
     try {
@@ -34,11 +43,25 @@ export default function ContactForm({ service }) {
     event.preventDefault()
     if (pending.current) return
     const form = event.currentTarget
-    const fields = Object.fromEntries(new FormData(form))
+    const { meetingDate, meetingTime, botcheck, ...fields } = Object.fromEntries(new FormData(form))
+    const timeInput = form.elements.namedItem('meetingTime')
+    if (Date.parse(`${meetingDate}T${meetingTime}+05:30`) <= Date.now()) {
+      timeInput.setCustomValidity('Choose a meeting date and time in the future.')
+      timeInput.reportValidity()
+      return
+    }
+    fields.email = fields.email.trim()
+    fields.service = services.find(item => item.slug === fields.service)?.title ?? 'Help me choose'
+    fields.meeting = `${meetingDate} at ${meetingTime}`
     setCopyStatus('')
     if (emailOnly) {
       setEmailDraft(enquiryDraft(fields))
       setStatus('draft')
+      return
+    }
+    if (!accessKey) {
+      setEmailDraft(enquiryDraft(fields))
+      setStatus('error')
       return
     }
     pending.current = true
@@ -46,23 +69,26 @@ export default function ContactForm({ service }) {
     const campaign = Object.fromEntries(enquiryCampaignFields
       .map(key => [key, campaignParams.get(key)?.trim().slice(0, 120)])
       .filter(([, value]) => value))
-    const payload = JSON.stringify({ ...fields, campaign })
+    const payload = JSON.stringify({
+      ...fields,
+      ...campaign,
+      meeting: `${fields.meeting} (${meetingZone})`,
+      access_key: accessKey,
+      subject,
+      botcheck: Boolean(botcheck),
+    })
     setStatus('sending')
 
     try {
-      if (attempt.current?.payload !== payload) {
-        attempt.current = { payload, id: crypto.randomUUID() }
-      }
-      const result = await fetch('/api/enquiry', {
+      const result = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': attempt.current.id },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: payload,
         signal: AbortSignal.timeout(15000),
       })
       const confirmation = await result.json()
-      if (!result.ok || confirmation.received !== true) throw new Error('Enquiry not accepted')
+      if (!result.ok || confirmation.success !== true) throw new Error('Enquiry not accepted')
       form.reset()
-      attempt.current = null
       setStatus('sent')
     } catch {
       setEmailDraft(enquiryDraft(fields))
@@ -72,7 +98,10 @@ export default function ContactForm({ service }) {
     }
   }
 
-  return <form className="contact-form" onSubmit={submit} onChange={() => {
+  return <form className="contact-form" onSubmit={submit} onChange={event => {
+    if (event.target.name === 'meetingDate' || event.target.name === 'meetingTime') {
+      event.currentTarget.elements.namedItem('meetingTime').setCustomValidity('')
+    }
     if (status === 'draft' || status === 'error' || status === 'sent') {
       setStatus('idle')
       setCopyStatus('')
@@ -81,33 +110,33 @@ export default function ContactForm({ service }) {
     <fieldset disabled={status === 'sending'}>
       <div className="form-row">
         <label>Name <span>*</span><input name="name" autoComplete="name" required maxLength={100}/></label>
-        <label>Work email <span>*</span><input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
+        <label>Email <span>*</span><input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
       </div>
       <div className="form-row">
-        <label>Company <span>*</span><input name="company" autoComplete="organization" required minLength={2} maxLength={120}/></label>
-        <label>Service<select name="service" defaultValue={services.some(item => item.slug === service) ? service : ''}>
-        <option value="">Help me choose</option>
-        {services.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+        <label>Company name <span>*</span><input name="company" autoComplete="organization" required minLength={2} maxLength={120}/></label>
+        <label>Service <span>*</span><select className="enquiry-service" name="service" required defaultValue={services.some(item => item.slug === service) ? service : ''}>
+          <option value="" disabled>Select a service</option>
+          <option value="help-me-choose">Help me choose</option>
+          {services.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
         </select></label>
       </div>
-      <label>Timeline
-        <select name="timeline" defaultValue="">
-          <option value="">Select a timeline (optional)</option>
-          <option>Within two weeks</option>
-          <option>Within one month</option>
-          <option>In more than one month</option>
-          <option>Still planning</option>
-        </select>
-      </label>
+      <fieldset className="enquiry-meeting" aria-describedby="meeting-zone">
+        <legend>Book a meeting</legend>
+        <p id="meeting-zone">{meetingZone}</p>
+        <div className="form-row">
+          <label>Date <span>*</span><input name="meetingDate" type="date" min={earliestMeetingDate()} required/></label>
+          <label>Time <span>*</span><input name="meetingTime" type="time" required/></label>
+        </div>
+      </fieldset>
       <label>Project brief <span>*</span><textarea name="message" rows={4} required minLength={10} maxLength={4000} placeholder="What drawings, models, or coordination work do you need?"/></label>
-      <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-      <p className="form-use-note">{emailOnly ? 'This preview prepares your brief for email.' : 'We’ll use these details to respond to your enquiry.'} Ask us about an NDA before sending confidential files. <a href="/privacy/">Enquiry privacy notice</a>.</p>
+      <div hidden><label>Leave unchecked<input name="botcheck" type="checkbox" tabIndex={-1} autoComplete="off"/></label></div>
+      <p className="form-use-note">{emailOnly ? 'This preview prepares your brief for email.' : 'We’ll review your brief and email you to confirm your meeting time.'} Ask us about an NDA before sharing confidential files. <a href="/privacy/">Enquiry privacy notice</a>.</p>
       <button className="button primary project-brief-cta enquiry-submit" type="submit">
         {emailOnly ? 'Prepare Brief for Email' : status === 'sending' ? 'Sending…' : 'Send My Brief'} <Arrow/>
       </button>
     </fieldset>
     <div className="enquiry-status" role="status">
-      {status === 'sent' && <p>Your enquiry has been received. We’ll reply to the work email you provided.</p>}
+      {status === 'sent' && <p>Your enquiry has been submitted. We’ll email you to confirm your meeting time.</p>}
       {status === 'draft' && <p>Your brief is ready to email.</p>}
       {status === 'error' && <p>We couldn’t confirm receipt. Try again or send your brief by email.</p>}
     </div>

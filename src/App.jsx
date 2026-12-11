@@ -175,11 +175,11 @@ function ProjectEnquiry({ service }) {
     <div className="container contact-layout">
       <div>
         <h2 id={`${id}-title`} tabIndex={-1}>Let’s scope your project.</h2>
-        <p>Tell us what drawings, models, or coordination work you need. We’ll reply by email with questions or to discuss the scope.</p>
+        <p>Tell us what drawings, models, or coordination work you need and choose a time to discuss your project.</p>
         <div className="enquiry-next-steps">
           <h3>What happens next</h3>
           <ol>
-            <li>We review the brief and follow up by email about the deliverables and any missing information.</li>
+            <li>We review your brief and email you to confirm the meeting time or suggest another.</li>
             <li>We confirm the scope, review responsibilities, and target dates before preparing a proposal.</li>
           </ol>
         </div>
@@ -294,8 +294,8 @@ function App(){
       {page === 'privacy' && <section className="section">
         <div className="container privacy-copy">
           <h1>Enquiry privacy notice</h1>
-          <p>When you send a project brief, Slonix Solutions uses your name, work email, company and brief to respond and discuss the scope. We also receive the service and timeline if you provide them. Links from campaigns can include source, medium and campaign labels, which accompany the enquiry.</p>
-          <p>The website sends form submissions through Vercel and Resend to the Slonix enquiry inbox. If you use the email fallback, your email app sends the brief when you choose to send it.</p>
+          <p>Slonix Solutions uses your name, email, company name, selected service, meeting request and project brief to respond and arrange a meeting. Links from campaigns can include source, medium and campaign labels, which accompany the enquiry.</p>
+          <p>The website sends these details through Web3Forms to the inbox configured for the form. If you use the email fallback, your email app sends the brief and requested meeting time when you choose to send it.</p>
           <p>Ask us about an NDA and file-sharing arrangements before sharing confidential files. For questions about your enquiry information or to request a correction or deletion, <a href={`mailto:${company.email}`}>email Slonix Solutions</a>.</p>
           <a className="text-link" href="/#project-enquiry">Return to the enquiry form <Arrow/></a>
         </div>

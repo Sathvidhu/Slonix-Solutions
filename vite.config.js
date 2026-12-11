@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { routes, siteOrigin } from './src/routes.js'
 
 function seoPages() {
@@ -46,4 +46,12 @@ function seoPages() {
   }
 }
 
-export default defineConfig({ plugins: [react(), tailwindcss(), seoPages()] })
+export default defineConfig(({ mode }) => {
+  const { WEB3FORMS_ACCESS_KEY } = loadEnv(mode, process.cwd(), 'WEB3FORMS_ACCESS_KEY')
+  return {
+    plugins: [react(), tailwindcss(), seoPages()],
+    define: {
+      'import.meta.env.WEB3FORMS_ACCESS_KEY': JSON.stringify(WEB3FORMS_ACCESS_KEY?.trim() ?? ''),
+    },
+  }
+})
