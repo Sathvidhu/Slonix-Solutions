@@ -239,8 +239,8 @@ footer .footer-message .text-link { font-size: .9375rem !important; }
   line-height: 1;
 }
 .navigation .project-brief-cta:hover, .contact-form .enquiry-submit:hover { background: #862411; border-color: #862411; }
-.contact-form .enquiry-submit { min-width: min(100%, 230px); font-size: .9375rem; }
-.contact-form .enquiry-submit > span { color: #8f2513; }
+.contact-form .enquiry-submit { max-width: 100%; gap: 12px; font-size: .9375rem; }
+.contact-form .enquiry-submit > span { flex: none; color: #8f2513; }
 .section-action { border-radius: 999px; }
 .section-action {
   gap: 12px;

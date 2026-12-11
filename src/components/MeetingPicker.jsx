@@ -1,13 +1,78 @@
 import { useRef, useState } from 'react'
-import { meetingDateInZone, meetingRangeInIndia, meetingSlots, meetingZones } from '../meetingTime'
+import { meetingDateInZone, meetingSlots, meetingZones } from '../meetingTime'
 
 const dateLabel = new Intl.DateTimeFormat('en', { dateStyle: 'medium' })
 const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' })
 const dayLabel = new Intl.DateTimeFormat('en', { dateStyle: 'full' })
 const pad = value => String(value).padStart(2, '0')
 const dateValue = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-const preferredZones = new Set(meetingZones.map(([zone]) => zone))
-const otherZones = (Intl.supportedValuesOf?.('timeZone') ?? []).filter(zone => !preferredZones.has(zone) && zone !== 'Asia/Calcutta')
+
+function TimeZoneField({ zone, onChange }) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(-1)
+  const list = useRef(null)
+  const selected = meetingZones.find(([value]) => value === zone)
+  const tokens = query.trim().toLowerCase().split(/\s+/)
+  const matches = meetingZones.filter(option => tokens.every(token => option.join(' ').toLowerCase().includes(token)))
+
+  function showOptions() {
+    setQuery('')
+    setActive(-1)
+    setOpen(true)
+  }
+
+  function select(value) {
+    onChange(value)
+    setOpen(false)
+  }
+
+  function handleKey(event) {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      setOpen(false)
+    } else if (event.key === 'Enter' && open) {
+      event.preventDefault()
+      const option = matches[Math.max(active, 0)]
+      if (option) select(option[0])
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!open) {
+        showOptions()
+        return
+      }
+      if (!matches.length) return
+      const next = active < 0 ? (event.key === 'ArrowDown' ? 0 : matches.length - 1)
+        : (active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length
+      setActive(next)
+      list.current?.children[next]?.scrollIntoView({ block: 'nearest' })
+    } else if (!open && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault()
+      setQuery(event.key)
+      setActive(0)
+      setOpen(true)
+    }
+  }
+
+  return <div className="meeting-zone-field">
+    <label htmlFor="meeting-zone">Time Zone <span>*</span></label>
+    <div className="meeting-zone-control">
+      <input id="meeting-zone" className="meeting-zone-input" type="text" role="combobox" autoComplete="off"
+        aria-autocomplete="list" aria-expanded={open} aria-controls={open ? 'meeting-zone-options' : undefined}
+        aria-activedescendant={open && matches[active] ? `meeting-zone-option-${active}` : undefined}
+        aria-required="true" value={open ? query : selected[1]} placeholder="Search"
+        onFocus={showOptions} onClick={() => { if (!open) showOptions() }} onBlur={() => setOpen(false)}
+        onChange={event => { setQuery(event.target.value); setActive(0); setOpen(true); list.current?.scrollTo(0, 0) }}
+        onKeyDown={handleKey}/>
+    </div>
+    {open && <ul id="meeting-zone-options" className="meeting-zone-options" role="listbox" ref={list} aria-label="Time Zones">
+      {matches.map(([value, short, label], index) => <li key={value} id={`meeting-zone-option-${index}`} role="option"
+        aria-selected={zone === value} data-active={active === index}
+        onMouseDown={event => event.preventDefault()} onClick={() => select(value)}>{label} ({short})</li>)}
+      {!matches.length && <li role="presentation">No matching time zones.</li>}
+    </ul>}
+  </div>
+}
 
 function CalendarIcon() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -39,30 +104,18 @@ export default function MeetingPicker({ date, time, zone, onDateChange, onTimeCh
       <div>
         <span id="meeting-date-label" className="meeting-label">Date <span aria-hidden="true">*</span></span>
         <button type="button" className="meeting-trigger" aria-haspopup="dialog" aria-labelledby="meeting-date-label meeting-date-value" onClick={openCalendar}>
-          <span id="meeting-date-value">{date ? dateLabel.format(new Date(`${date}T00:00`)) : 'Select a Date'}</span><CalendarIcon/>
+          <span id="meeting-date-value">{date ? dateLabel.format(new Date(`${date}T00:00`)) : 'Select Date'}</span><CalendarIcon/>
         </button>
       </div>
-      <label>Time Zone <span>*</span>
-        <select className="enquiry-service" value={zone} required onChange={event => {
-          setNow(Date.now())
-          onZoneChange(event.target.value)
-        }}>
-          {meetingZones.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          {!preferredZones.has(zone) && !otherZones.includes(zone) && <option value={zone}>{zone.replaceAll('_', ' ')}</option>}
-          {otherZones.length > 0 && <optgroup label="Other Time Zones">
-            {otherZones.map(value => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-          </optgroup>}
-        </select>
-      </label>
-      <label>Time <span>*</span>
+      <TimeZoneField zone={zone} onChange={value => { setNow(Date.now()); onZoneChange(value) }}/>
+      <label>Time Slot <span>*</span>
         <select id="meeting-slot" className="enquiry-service" value={time} disabled={!slots.length} required onChange={event => onTimeChange(event.target.value)}>
-          <option value="" disabled>{date ? (slots.length ? 'Select a Time Slot' : 'No Times Left') : 'Select a Date First'}</option>
+          <option value="" disabled>{date ? (slots.length ? 'Select Slot' : 'No Slots') : 'Select Date'}</option>
           {slots.map(slot => <option key={slot.timestamp} value={slot.timestamp}>{slot.label}</option>)}
         </select>
       </label>
     </div>
-    {time && <p className="meeting-india" aria-live="polite"><strong>India Time</strong> {meetingRangeInIndia(Number(time))}</p>}
-    {date && !slots.length && <p className="meeting-india" role="status">Choose another date for a future time slot.</p>}
+    {date && !slots.length && <p className="meeting-slot-note" role="status">Choose another date for a future time slot.</p>}
     {error && <p id="meeting-error" role="alert">{error}</p>}
     <dialog className="meeting-dialog" ref={dialog} aria-labelledby="meeting-picker-title">
       <div className="meeting-dialog-heading">

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { company, enquiryCampaignFields, formatProjectBrief, services } from '../data'
 import { Arrow } from './UI'
 import MeetingPicker from './MeetingPicker'
-import { meetingDateInZone, meetingRange, meetingRangeInIndia } from '../meetingTime'
+import { defaultMeetingZone, meetingDateInZone, meetingRange, meetingRangeInIndia } from '../meetingTime'
 
 const emailOnly = import.meta.env.MODE === 'review'
 const accessKey = import.meta.env.WEB3FORMS_ACCESS_KEY
@@ -26,10 +26,7 @@ export default function ContactForm({ service }) {
   const [copyStatus, setCopyStatus] = useState('')
   const [meetingDate, setMeetingDate] = useState('')
   const [meetingTime, setMeetingTime] = useState('')
-  const [meetingZone, setMeetingZone] = useState(() => {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    return zone === 'Asia/Calcutta' ? 'Asia/Kolkata' : zone
-  })
+  const [meetingZone, setMeetingZone] = useState(defaultMeetingZone)
   const [meetingError, setMeetingError] = useState('')
   const pending = useRef(false)
 

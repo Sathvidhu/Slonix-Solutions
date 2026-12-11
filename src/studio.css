@@ -344,11 +344,31 @@ p, li { line-height: 1.65; }
 }
 .enquiry-meeting { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .enquiry-meeting legend { padding: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
-.meeting-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 20px; }
+.meeting-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: .75rem; margin-bottom: 20px; }
 .contact-form .meeting-fields label { margin-bottom: 0; }
+.contact-form #meeting-slot { white-space: nowrap; }
 .meeting-fields select:disabled { opacity: .65; }
-.meeting-india { margin: -.65rem 0 1rem; color: var(--muted); font-size: .85rem; }
-.meeting-india strong { color: var(--ink); }
+.meeting-zone-field { position: relative; min-width: 0; }
+.meeting-zone-control { position: relative; }
+.meeting-zone-control::after {
+  content: ''; position: absolute; right: 1rem; top: 50%; translate: 0 -70%;
+  width: .48rem; height: .48rem; border: solid var(--brand-dark); border-width: 0 2px 2px 0;
+  rotate: 45deg; pointer-events: none;
+}
+.contact-form .meeting-zone-input { padding-inline-end: 2.25rem; }
+.meeting-zone-options {
+  position: absolute; z-index: 5; top: 100%; inset-inline-start: 0;
+  min-width: min(15rem, calc(100vw - 4rem)); width: max-content; max-width: min(21rem, calc(100vw - 4rem));
+  max-height: min(18rem, 42dvh); overflow: auto; overscroll-behavior: contain;
+  margin: .4rem 0 0; padding: .35rem; list-style: none;
+  border: 1px solid #e5d0c4; border-radius: 11px; background: var(--paper); box-shadow: 0 12px 28px #3b201526;
+}
+.meeting-zone-options li { padding: .6rem .75rem; border-radius: 7px; font-size: .9rem; }
+.meeting-zone-options [role="option"] { cursor: pointer; }
+.meeting-zone-options [role="option"]:hover,
+.meeting-zone-options [data-active="true"],
+.meeting-zone-options [aria-selected="true"] { background: #faeee8; color: var(--ink); }
+.meeting-slot-note { margin: -.65rem 0 1rem; color: var(--muted); font-size: .85rem; }
 @supports (appearance: base-select) and selector(::picker(select)) {
   .meeting-fields select::picker(select) { max-height: min(18rem, 45dvh); overflow: auto; }
 }
