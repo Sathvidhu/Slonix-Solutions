@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@theme { --color-brand: #F8310D; --font-sans: system-ui, Avenir, Helvetica, Arial, sans-serif; }
+@theme { --color-brand: #F43324; --font-sans: system-ui, Avenir, Helvetica, Arial, sans-serif; }
 /* Brand accents sampled from Slonix's live wordmark on 16 Nov 2026. */
 :root {
-  --brand: #F8310D; --brand-end: #ff8c42; --brand-dark: #b63218;
+  --brand: #F43324; --brand-end: #ff8c42; --brand-dark: #b63218;
   --ink: #111827; --charcoal: #191b20; --muted: #64666d; --paper: #fff;
   --surface: #f5f5f6; --line: #dedee2; --soft-brand: #fff1eb;
   --white: #fff; --light-text: #e4e4e8; --dark-overlay: #111318;

@@ -1,13 +1,13 @@
 :root {
   --site-header-height: 76px;
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', var(--font-sans);
+  --font-display: var(--font-sans);
   --ink: #211f23;
   --muted: #5d585f;
   --paper: #fff;
   --surface: #fbf4f0;
   --line: #ebded6;
-  --brand: #F8310D;
+  --brand: #F43324;
   --brand-dark: #b12009;
   --brand-end: #ff826c;
   --focus: #b12009;
@@ -215,9 +215,6 @@ p, li { line-height: 1.65; }
 #home-work .section-description { margin-top: 12px; font-size: 1rem; }
 .featured-expertise {
   background: var(--brand-wash), var(--brand);
-}
-.featured-expertise :is(h2, h3), .featured-expertise, .site-footer, .site-footer h2 {
-  font-family: 'Times New Roman', Times, serif;
 }
 .featured-expertise h2 { color: var(--white); letter-spacing: -.02em; }
 .deliverable-card, .project-card, .delivery-card, .project-fit dl > div, .service-overview aside {
@@ -636,3 +633,27 @@ dialog.insight-dialog { border-radius: var(--studio-radius); box-shadow: 0 30px 
 .work-card .sample-details p, .work-card .sample-details li { font-size: .9375rem; }
 @media (max-width: 950px) { .work-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 610px) { .work-library-grid { grid-template-columns: minmax(0, 1fr); } }
+
+:is(h1, h2, .section-title, .site-footer h2, .featured-expertise h3) {
+  font-weight: 800;
+  letter-spacing: -.04em;
+  overflow-wrap: break-word;
+}
+:is(h1, h2, h3) em { font-family: inherit; font-weight: inherit; }
+.deliverable-preview dt { font-family: var(--font-sans); }
+#about .about-copy > p:not(.eyebrow) { color: var(--white); }
+#why-slonix {
+  background: radial-gradient(ellipse at 45% 20%, #3e2330, transparent 65%),
+    linear-gradient(to top right, #181e2e, #1b2230);
+}
+figure > figcaption:not(.studio-showcase-caption),
+.studio-showcase-caption small { display: none; }
+.site-footer {
+  background: #090407 url('/images/footer-background.png') center / cover no-repeat;
+}
+.site-footer .site-footer-action,
+.site-footer .site-footer-action:is(:hover, :focus-visible) {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--white);
+}
