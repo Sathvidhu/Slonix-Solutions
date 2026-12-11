@@ -387,13 +387,25 @@ p, li { line-height: 1.65; }
 .enquiry-toast {
   position: fixed; z-index: 1000; top: max(1rem, env(safe-area-inset-top)); right: 1rem;
   display: flex; align-items: center; gap: .85rem; width: min(28rem, calc(100% - 2rem));
-  padding: .9rem 1rem; border-radius: 18px; background: #08783e; color: #fff;
-  box-shadow: 0 12px 35px #0a281d45;
+  padding: .9rem 1rem; border: 1px solid #ffffff55; border-radius: 18px;
+  background: #0a633b; color: #fff;
+  box-shadow: 0 12px 32px #103c2a38, inset 0 1px 0 #ffffff40;
 }
-.enquiry-toast-check { display: grid; place-items: center; flex: 0 0 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; }
+@supports (backdrop-filter: blur(1px)) {
+  .enquiry-toast {
+    background: linear-gradient(135deg, #086b3edb, #034e31e8);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .enquiry-toast { background: #0a633b; backdrop-filter: none; }
+}
+.enquiry-toast-check { display: grid; place-items: center; flex: 0 0 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; background: #ffffff1a; }
 .enquiry-toast strong { display: block; font-size: 1.05rem; }
-.enquiry-toast p { margin: 0; color: inherit; }
-.enquiry-toast button { margin-inline-start: auto; flex: 0 0 44px; min-height: 44px; padding: 0; border: 0; color: inherit; background: transparent; font-size: 1.4rem; cursor: pointer; }
+.enquiry-status .enquiry-toast p { margin: 0; color: inherit; }
+.enquiry-toast button { margin-inline-start: auto; flex: 0 0 44px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; color: inherit; background: transparent; font-size: 1.4rem; cursor: pointer; }
+.enquiry-toast button:hover { background: #ffffff26; }
+.project-enquiry .enquiry-toast button:focus-visible { outline-color: currentColor; outline-offset: 2px; }
 @media (max-width: 800px) {
   .project-enquiry .meeting-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 }
