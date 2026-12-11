@@ -45,14 +45,10 @@ The homepage showcases the solar PV and BIM illustration and sample links. Visit
 
 ## Engineering site enquiry form
 
-The engineering site sends enquiries through the Vercel Function at `/api/enquiry`.
-Set these server-side variables in the Vercel project:
+Create a Free Web3Forms form for your test inbox and verify your email. In Vercel, set `WEB3FORMS_ACCESS_KEY` for **Preview** and build a new preview. The browser submits directly to Web3Forms using its public form access key. The form's configuration controls the recipient. Only the Web3Forms form access key should go in this variable.
 
-- `RESEND_API_KEY` — Resend credentials with sending access.
-- `ENQUIRY_FROM` — a sender on a domain verified in Resend.
-- `ENQUIRY_TO` — the approved Slonix enquiries inbox.
+For live local testing, set the same variable in the ignored `.env.local` file and restart `npm run dev`. Open `/#project-enquiry`, submit a synthetic brief, check the inbox for **New Enquiry**, and verify that Reply addresses the visitor. Repeat on Preview. Check the email draft and copy options by simulating an unavailable provider. Visitors select a date, time zone and one-hour slot. The enquiry email includes the selected slot and its India time equivalent with UTC offsets. Slonix confirms the meeting by email.
 
-Use a Vercel preview or linked Vercel development session to test delivery.
-For a static client review, use `npm run build -- --mode review` to show the email-draft form. Use the standard build for Vercel so the form submits to the enquiry function.
+For a static client review, use `npm run build -- --mode review` to show the email-draft form.
 
 Use `utm_source`, `utm_medium`, and `utm_campaign` on campaign links to include their labels in production enquiry emails. Place the query string before the service fragment, for example `/?utm_source=linkedin&utm_medium=outreach&utm_campaign=solar-installers#service/solar-pv-design`.
